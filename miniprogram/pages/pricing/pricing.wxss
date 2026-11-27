@@ -1,0 +1,277 @@
+.page { padding: 24rpx 24rpx calc(60rpx + env(safe-area-inset-bottom)); background: var(--bg-primary); min-height: 100vh; }
+/* 吸底保存条会盖住页面底部，留出它的高度（改动名一排比原来高） */
+.page.has-savebar { padding-bottom: calc(280rpx + env(safe-area-inset-bottom)); }
+
+.head-card {
+  background: linear-gradient(160deg, var(--accent-color), var(--accent-bright));
+  border-radius: 24rpx; padding: 32rpx 28rpx; color: var(--on-accent);
+  box-shadow: 0 8rpx 28rpx var(--accent-shadow);
+  margin-bottom: 20rpx;
+}
+.head-t { font-size: 38rpx; font-weight: 700; }
+.head-sub { font-size: 24rpx; opacity: 0.9; margin-top: 8rpx; line-height: 1.5; }
+
+/* 生效范围图例：三种范围各配各的颜色，一眼分得开，不再挤成一句话 */
+.scope-tip {
+  display: flex; flex-direction: column; gap: 10rpx;
+  background: var(--bg-card); border-radius: 16rpx; padding: 18rpx 20rpx;
+  margin-bottom: 20rpx;
+}
+.lg-row { display: flex; align-items: center; gap: 12rpx; }
+.lg-t { flex: 1; min-width: 0; font-size: 24rpx; color: var(--text-secondary); line-height: 1.4; }
+
+.scope {
+  font-size: 24rpx; line-height: 1.4; flex-shrink: 0;
+  padding: 2rpx 10rpx; border-radius: 8rpx; white-space: nowrap;
+}
+.scope-cloud { color: var(--accent-text); background: var(--accent-light); }
+/* 公司内生效不借用「影响线上报价」的颜色：同色两义会让人以为改到客户报价了 */
+.scope-company { color: var(--info-text); background: var(--info-bg); }
+.scope-local { color: var(--text-secondary); background: var(--bg-input); }
+.scope-lock { color: var(--text-tertiary); background: var(--bg-input); }
+
+/* 状态胶囊：未保存 / 读取中 / 读取失败各一种颜色，和「生效范围」「来源」分开摆 */
+.st {
+  font-size: 24rpx; line-height: 1.4; flex-shrink: 0;
+  padding: 2rpx 10rpx; border-radius: 8rpx; white-space: nowrap;
+}
+.st-dirty { color: var(--warn-text); background: var(--warn-bg); font-weight: 600; }
+.st-err { color: var(--danger-color); background: var(--warn-bg); font-weight: 600; }
+.st-load { color: var(--text-tertiary); background: var(--bg-input); }
+
+/* 读取结果条：失败要能就地重试，别只在卡片小字里写一句 */
+.state-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16rpx;
+  background: var(--warn-bg); border: 1rpx solid var(--warn-border);
+  border-radius: 16rpx; padding: 12rpx 16rpx; margin-bottom: 20rpx;
+}
+.state-bar.inner { margin: 16rpx 0 0; }
+.sn-t { flex: 1; min-width: 0; font-size: 24rpx; line-height: 1.5; color: var(--warn-text); }
+.sn-err { color: var(--danger-color); font-weight: 600; }
+.sn-a {
+  flex-shrink: 0; font-size: 24rpx; font-weight: 600; color: var(--text-primary);
+  background: var(--bg-card); border: 1rpx solid var(--warn-border);
+  border-radius: 12rpx; padding: 0 18rpx; white-space: nowrap;
+  min-height: max(88rpx, 44px); box-sizing: border-box;
+  display: flex; align-items: center;
+}
+.sn-a-hover { background: var(--bg-section); }
+
+.card-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12rpx;
+  min-height: max(88rpx, 44px); box-sizing: border-box;
+  margin: -8rpx 0; padding: 8rpx 0;
+  border-left: 6rpx solid transparent;
+  padding-left: 16rpx;
+  transition: border-color 0.2s;
+}
+/* 未保存：橙色左边框，折叠状态下一眼看得见 */
+.card-head.is-dirty {
+  border-left-color: var(--warn-strong);
+  background: linear-gradient(to right, var(--warn-bg), transparent 30%);
+}
+/* 读取失败：红色左边框，优先级高于未保存 */
+.card-head.is-err {
+  border-left-color: var(--danger-color);
+  background: linear-gradient(to right, var(--warn-bg), transparent 30%);
+}
+.card-head-hover { opacity: 0.7; }
+.ch-left { flex: 1; min-width: 0; }
+.ch-right { display: flex; align-items: center; gap: 10rpx; flex-shrink: 0; }
+.ch-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10rpx; }
+.card-title { font-size: 30rpx; font-weight: 600; color: var(--text-primary); }
+/* 折叠后靠这行知道这块现在是什么价，不用展开 */
+.card-sum { font-size: 24rpx; color: var(--text-secondary); line-height: 1.5; margin-top: 6rpx; }
+.card-src { font-size: 24rpx; color: var(--text-tertiary); flex-shrink: 0; max-width: 240rpx; text-align: right; }
+
+/* 主材卡内的壁布分组：它走云端配置，权限门与生效范围都和上面那批本机/公司单价不同，
+   所以分组头自带一套标识，不共用卡片头那枚范围胶囊 */
+.sub-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12rpx; flex-wrap: wrap;
+  margin-top: 24rpx; padding-top: 20rpx;
+  border-top: 1rpx solid var(--border-color);
+}
+.sub-title { font-size: 28rpx; font-weight: 600; color: var(--text-primary); }
+
+.row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20rpx 0; border-bottom: 1rpx solid var(--border-color);
+}
+.row:last-of-type { border-bottom: none; }
+.row-k { font-size: 28rpx; color: var(--text-body); }
+.row-v { font-size: 28rpx; color: var(--text-primary); font-weight: 600; }
+.row-input {
+  width: 200rpx; text-align: right; font-size: 28rpx; color: var(--text-primary);
+  background: var(--bg-input); border-radius: 12rpx; padding: 12rpx 18rpx;
+  min-height: max(88rpx, 44px); box-sizing: border-box;
+}
+
+.tip { font-size: 24rpx; color: var(--text-tertiary); line-height: 1.6; margin-top: 16rpx; }
+
+.prow {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12rpx; padding: 18rpx 0; border-bottom: 1rpx solid var(--border-color);
+}
+.prow:last-of-type { border-bottom: none; }
+.pr-k { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4rpx; flex: 1; min-width: 0; }
+.pr-name { font-size: 28rpx; color: var(--text-body); }
+.pr-unit { font-size: 24rpx; color: var(--text-tertiary); margin-left: 8rpx; }
+.pr-edited {
+  font-size: 24rpx; color: var(--accent-text); background: var(--accent-light);
+  border-radius: 6rpx; padding: 4rpx 10rpx; margin-left: 8rpx;
+}
+.pr-inputs { display: flex; align-items: center; flex-shrink: 0; }
+.pr-input {
+  width: 110rpx; text-align: center; font-size: 26rpx; color: var(--text-primary);
+  background: var(--bg-input); border-radius: 10rpx; padding: 10rpx 6rpx;
+  min-height: max(88rpx, 44px); box-sizing: border-box;
+}
+.pr-sep { font-size: 24rpx; color: var(--text-tertiary); margin: 0 8rpx; }
+.pr-v { font-size: 26rpx; color: var(--text-primary); font-weight: 600; flex-shrink: 0; }
+.pr-input.wide { width: 150rpx; text-align: right; }
+.pr-group { font-size: 24rpx; color: var(--text-tertiary); margin: 18rpx 0 2rpx; }
+
+.btn-ghost { margin-top: 20rpx; }
+.save { margin-top: 16rpx; }
+.chip-hover { opacity: 0.7; }
+
+/* 默认方案编辑器 */
+.keep-rooms { display: flex; flex-wrap: wrap; gap: 12rpx; margin: 18rpx 0 4rpx; }
+.keep-room {
+  display: flex; align-items: center; box-sizing: border-box;
+  min-height: max(88rpx, 44px);
+  font-size: 24rpx; color: var(--text-body); background: var(--bg-input);
+  border: 1rpx solid transparent; border-radius: 14rpx; padding: 0 18rpx;
+}
+.keep-room.on {
+  color: var(--accent-text); border-color: var(--accent-color);
+  background: var(--accent-light); font-weight: 600;
+}
+.keep-room-n { font-size: 24rpx; margin-left: 6rpx; color: var(--text-tertiary); }
+.keep-room.on .keep-room-n { color: var(--accent-text); }
+
+/* 勾选口径说明：让位规则原先只写在服务端，师傅看不到就以为勾了必然全额计入 */
+.keep-help { background: var(--bg-input); border-radius: 16rpx; margin-top: 14rpx; }
+.kh-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12rpx;
+  padding: 8rpx 20rpx; min-height: max(88rpx, 44px); box-sizing: border-box; border-radius: 16rpx;
+}
+.kh-head-hover { background: var(--accent-light); }
+.kh-q { font-size: 26rpx; color: var(--text-body); font-weight: 500; }
+.kh-arrow { flex-shrink: 0; font-size: 24rpx; color: var(--accent-text); }
+.kh-body { padding: 0 20rpx 18rpx; }
+.kh-p { font-size: 24rpx; color: var(--text-secondary); line-height: 1.7; margin-top: 10rpx; }
+.kh-tag {
+  font-size: 24rpx; color: var(--info-text); background: var(--info-bg);
+  border-radius: 6rpx; padding: 2rpx 10rpx; margin-right: 8rpx;
+}
+.kh-more {
+  display: flex; align-items: center; box-sizing: border-box;
+  font-size: 24rpx; color: var(--accent-text); padding: 0; min-height: max(88rpx, 44px);
+}
+.kh-more-hover { opacity: 0.7; }
+
+.keep-cats { display: flex; flex-wrap: wrap; gap: 10rpx; margin: 14rpx 0 6rpx; }
+.keep-cat {
+  display: flex; align-items: center; box-sizing: border-box;
+  min-height: max(88rpx, 44px); padding: 0 20rpx;
+  font-size: 24rpx; color: var(--text-secondary); background: var(--bg-input);
+  border-radius: 20rpx;
+}
+.keep-cat.on { color: var(--on-accent); background: var(--accent-color); }
+
+.keep-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8rpx; margin: 8rpx 0 4rpx; }
+.keep-q {
+  flex: 1 1 220rpx; min-width: 0; font-size: 24rpx; color: var(--text-primary);
+  background: var(--bg-input); border-radius: 12rpx; padding: 0 18rpx;
+  min-height: max(88rpx, 44px); box-sizing: border-box;
+}
+.keep-act {
+  flex-shrink: 0; white-space: nowrap; font-size: 24rpx; color: var(--accent-text);
+  padding: 0 8rpx; min-height: max(88rpx, 44px); box-sizing: border-box;
+  display: flex; align-items: center;
+}
+/* 全选只补勾、清空会撤掉整屏勾选，导出只写文件——把有后果的那枚单独上警示色，导出的单独一行 */
+.keep-act.danger { color: var(--danger-color); }
+.keep-aux { display: flex; flex-wrap: wrap; align-items: center; gap: 8rpx; margin: 0 0 4rpx; }
+
+.keep-cat-t { font-size: 24rpx; color: var(--text-tertiary); margin: 18rpx 0 2rpx; }
+.keep-item {
+  display: flex; align-items: flex-start; padding: 16rpx 0;
+  border-bottom: 1rpx solid var(--border-color);
+}
+.keep-box {
+  width: 34rpx; height: 34rpx; border-radius: 8rpx; border: 2rpx solid var(--border-color);
+  margin: 4rpx 14rpx 0 0; flex-shrink: 0; font-size: 24rpx; color: var(--on-accent);
+  display: flex; align-items: center; justify-content: center;
+}
+.keep-box.on { background: var(--accent-color); border-color: var(--accent-color); }
+.keep-body { flex: 1; min-width: 0; }
+.keep-name { font-size: 26rpx; color: var(--text-body); }
+.keep-tags { display: flex; flex-wrap: wrap; gap: 6rpx; margin-top: 6rpx; }
+.keep-tag {
+  font-size: 24rpx; line-height: 1.6; color: var(--info-text);
+  background: var(--info-bg); border-radius: 6rpx; padding: 0 8rpx;
+}
+.keep-note {
+  font-size: 24rpx; color: var(--text-tertiary); line-height: 1.5; margin-top: 4rpx;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.keep-price { flex-shrink: 0; font-size: 24rpx; color: var(--text-tertiary); margin: 4rpx 0 0 12rpx; }
+.keep-empty { font-size: 24rpx; color: var(--text-tertiary); text-align: center; padding: 30rpx 0; }
+
+/* 公司单项价：整行可点改价，右侧显示全局价对照 */
+.price-row {
+  display: flex; align-items: center; padding: 16rpx 0;
+  border-bottom: 1rpx solid var(--border-color);
+}
+.price-row-hover { background: var(--bg-section); }
+.price-info { flex: 1; min-width: 0; padding-right: 12rpx; }
+.price-name { display: flex; align-items: center; flex-wrap: wrap; gap: 8rpx; }
+.price-name-t { font-size: 26rpx; color: var(--text-body); }
+.price-note {
+  font-size: 24rpx; color: var(--text-tertiary); line-height: 1.5; margin-top: 4rpx;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden;
+}
+.price-vals { flex-shrink: 0; text-align: right; }
+.price-num { font-size: 26rpx; color: var(--text-primary); font-weight: 600; }
+.price-unit { font-size: 24rpx; color: var(--text-tertiary); font-weight: 400; }
+.price-base { font-size: 24rpx; color: var(--text-tertiary); margin-top: 2rpx; }
+.price-reset {
+  flex-shrink: 0; font-size: 24rpx; color: var(--accent-text);
+  margin-left: 12rpx; padding: 0 12rpx; min-height: max(88rpx, 44px);
+  box-sizing: border-box; display: flex; align-items: center;
+}
+
+/* 全页未保存总览：改在哪几块、能不能一键跳到那张卡，都靠这条 */
+.save-bar {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  background: var(--bg-card);
+  display: flex; align-items: center; gap: 16rpx;
+  padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom));
+  box-shadow: 0 -6rpx 24rpx var(--shadow-bar);
+  z-index: 100;
+}
+.sb-tip { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8rpx; }
+.sb-scope { font-size: 24rpx; color: var(--text-primary); line-height: 1.4; }
+.sb-items { display: flex; flex-wrap: wrap; gap: 8rpx; }
+.sb-item {
+  font-size: 24rpx; color: var(--warn-text); background: var(--warn-bg);
+  border: 1rpx solid var(--warn-border); border-radius: 10rpx; padding: 0 12rpx;
+  min-height: max(88rpx, 44px); box-sizing: border-box;
+  display: flex; align-items: center;
+}
+.sb-btn {
+  flex: none;
+  min-height: max(88rpx, 44px);
+  padding: 0 28rpx;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--accent-color), var(--accent-dark));
+  color: var(--on-accent); border-radius: 18rpx;
+  font-size: 28rpx; font-weight: 600;
+  box-shadow: 0 6rpx 16rpx var(--accent-shadow-strong);
+  transition: transform 0.15s, opacity 0.15s;
+}
+.sb-btn-hover { transform: scale(0.98); opacity: 0.9; }

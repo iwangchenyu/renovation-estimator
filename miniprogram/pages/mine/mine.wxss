@@ -1,0 +1,176 @@
+/* 自定义 tabBar 盖在 webview 里，底部要给它让位 */
+.page { padding: 24rpx 24rpx calc(156rpx + env(safe-area-inset-bottom)); background: var(--bg-primary); min-height: 100vh; }
+
+/* view 不透传 :active，按压反馈统一走 hover-class */
+.tap-hover { opacity: 0.65; }
+
+.user-card {
+  background: linear-gradient(160deg, var(--accent-color) 0%, var(--accent-bright) 100%);
+  border-radius: 28rpx;
+  padding: 48rpx 32rpx;
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+  box-shadow: 0 8rpx 32rpx var(--accent-shadow);
+}
+.user-logo {
+  width: 110rpx; height: 110rpx;
+  border-radius: 24rpx;
+  background: var(--bg-card);
+  padding: 8rpx;
+  flex-shrink: 0;
+}
+.user-info { margin-left: 24rpx; }
+.user-name { font-size: 36rpx; font-weight: 700; color: var(--on-accent); }
+.user-sub { font-size: 24rpx; color: var(--on-accent-soft); margin-top: 8rpx; }
+
+/* 角色切换 */
+.role-card {
+  background: var(--bg-card); border-radius: 28rpx;
+  padding: 24rpx 28rpx; margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.04);
+}
+.role-label { font-size: 24rpx; color: var(--text-secondary); margin-bottom: 16rpx; }
+.role-list { display: flex; gap: 16rpx; }
+.role-item {
+  flex: 1; text-align: center;
+  display: flex; align-items: center; justify-content: center;
+  min-height: max(88rpx, 44px); box-sizing: border-box;
+  font-size: 26rpx; color: var(--text-body);
+  padding: 14rpx 0;
+  border-radius: 14rpx;
+  background: var(--bg-section);
+  transition: all 0.2s;
+}
+.role-item.on {
+  background: linear-gradient(135deg, var(--accent-color), var(--accent-bright));
+  color: var(--on-accent); font-weight: 600;
+  box-shadow: 0 4rpx 12rpx var(--accent-shadow);
+}
+.role-desc { font-size: 24rpx; color: var(--text-tertiary); margin-top: 16rpx; line-height: 1.5; }
+.role-lock {
+  display: inline-block; font-size: 26rpx; font-weight: 600;
+  color: var(--accent-color); background: var(--bg-section);
+  padding: 10rpx 22rpx; border-radius: 14rpx;
+}
+
+/* 角色化快捷入口：4 个入口走两列 2×2，避免三列时第二行只剩一个 */
+.role-quick {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 14rpx;
+  background: var(--bg-card); border-radius: 28rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.04);
+}
+.rq-item {
+  width: calc((100% - 14rpx) / 2);
+  box-sizing: border-box;
+  padding: 20rpx 0 16rpx;
+  border-radius: 20rpx;
+  background: var(--bg-primary);
+  text-align: center;
+  transition: all 0.2s;
+}
+.rq-ic-img {
+  width: 64rpx; height: 64rpx;
+  margin: 0 auto 10rpx;
+  padding: 8rpx;
+  box-sizing: border-box;
+  border-radius: 18rpx;
+  background: var(--icon-tile);
+}
+.rq-name { font-size: 24rpx; font-weight: 600; color: var(--text-primary); }
+.rq-desc { font-size: 24rpx; color: var(--text-tertiary); margin-top: 6rpx; }
+
+/* 数据统计 */
+.stats {
+  background: var(--bg-card); border-radius: 28rpx;
+  padding: 28rpx 0; margin-bottom: 20rpx;
+  display: flex; align-items: center;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.04);
+}
+.stat-item { flex: 1; text-align: center; }
+.stat-num { font-size: 40rpx; font-weight: 700; color: var(--text-primary); }
+.stat-label { font-size: 24rpx; color: var(--text-secondary); margin-top: 6rpx; }
+.stat-div { width: 1rpx; height: 48rpx; background: var(--bg-section); }
+
+/* 存储占用 */
+.storage-card {
+  background: var(--bg-card); border-radius: 28rpx;
+  padding: 6rpx 28rpx; margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.04);
+}
+/* 折叠态：一行摘要，警示直接跟在下面，不用点开也能看见 */
+.sc-sum {
+  display: flex; align-items: center; gap: 16rpx;
+  min-height: max(88rpx, 44px); box-sizing: border-box;
+}
+.sc-sum-main { flex: 1; min-width: 0; }
+.sc-sum-text { font-size: 26rpx; font-weight: 600; color: var(--text-primary); line-height: 1.4; }
+.sc-sum-warn { margin-top: 4rpx; font-size: 24rpx; line-height: 1.4; color: var(--warn-text); }
+.sc-sum-arrow {
+  flex-shrink: 0; width: 40rpx; text-align: center;
+  font-size: 30rpx; color: var(--text-tertiary);
+  transform: rotate(90deg); transition: transform 0.18s;
+}
+.sc-sum-arrow.up { transform: rotate(-90deg); }
+.sc-detail { margin-top: 6rpx; padding: 20rpx 0 22rpx; border-top: 1rpx solid var(--bg-input); }
+.sc-head { display: flex; align-items: center; margin-bottom: 20rpx; }
+.sc-title { flex: 1; font-size: 28rpx; font-weight: 700; color: var(--text-primary); }
+.sc-clean {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24rpx; color: var(--accent-color); font-weight: 600;
+  padding: 10rpx 26rpx; min-height: max(88rpx, 44px); box-sizing: border-box;
+  border: 1rpx solid var(--accent-border); border-radius: 32rpx;
+  background: var(--accent-light);
+}
+.sc-row { display: flex; align-items: center; margin-bottom: 16rpx; }
+.sc-key { width: 120rpx; font-size: 24rpx; color: var(--text-secondary); flex-shrink: 0; }
+.sc-bar {
+  flex: 1; height: 14rpx; background: var(--bg-section);
+  border-radius: 8rpx; overflow: hidden; margin: 0 16rpx;
+}
+.sc-fill {
+  height: 100%; border-radius: 8rpx;
+  background: linear-gradient(90deg, var(--accent-bright), var(--accent-color));
+  transition: width 0.3s;
+}
+.sc-fill.warn { background: linear-gradient(90deg, var(--warn-fill-a), var(--warn-fill-b)); }
+.sc-val {
+  width: 190rpx; text-align: right;
+  font-size: 24rpx; color: var(--text-tertiary); flex-shrink: 0;
+}
+.sc-val.warn { color: var(--warn-strong); font-weight: 600; }
+.sc-tip { font-size: 24rpx; color: var(--text-tertiary); line-height: 1.5; margin-top: 4rpx; }
+.sc-tip.warn { color: var(--warn-text); }
+
+.menu {
+  background: var(--bg-card);
+  border-radius: 28rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.04);
+  padding: 0 28rpx;
+}
+/* 分组标题：入口平铺到页尾时，找一项要滚 2.5 屏，先给三段落点 */
+.menu-sec { margin-bottom: 4rpx; }
+.sec-title { margin: 22rpx 8rpx 12rpx; font-size: 26rpx; font-weight: 700; color: var(--text-secondary); }
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 28rpx 0;
+  border-bottom: 1rpx solid var(--bg-input);
+}
+.menu-item:last-child { border-bottom: none; }
+.menu-ic-img {
+  width: 48rpx; height: 48rpx;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+.menu-main { flex: 1; min-width: 0; }
+.menu-name { font-size: 28rpx; color: var(--text-primary); }
+.menu-desc { font-size: 24rpx; color: var(--text-tertiary); margin-top: 4rpx; }
+.menu-arrow { font-size: 30rpx; color: var(--border-color); }
+.menu-tel { font-size: 24rpx; color: var(--accent-color); font-weight: 600; }
+
+.version { text-align: center; font-size: 24rpx; color: var(--text-tertiary); margin-top: 40rpx; }

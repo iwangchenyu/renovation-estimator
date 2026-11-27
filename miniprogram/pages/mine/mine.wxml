@@ -1,0 +1,107 @@
+<page-meta page-style="{{themeStyle}}" />
+<view class="page">
+  <!-- 用户卡片：品牌 + 角色 -->
+  <view class="user-card">
+    <image class="user-logo" src="/assets/logo.png" mode="aspectFit"></image>
+    <view class="user-info">
+      <view class="user-name">{{brand || '装修助手'}}</view>
+      <view class="user-sub">{{company || '量房 · 报价 · 施工留档'}}</view>
+    </view>
+  </view>
+
+  <!-- 角色切换：分享链接进来的业主只展示身份，不给切换入口 -->
+  <view class="role-card" wx:if="{{!shareOwner}}">
+    <view class="role-label">我的身份</view>
+    <view class="role-list">
+      <view class="role-item {{role === 'company' ? 'on' : ''}}" bindtap="setRole" data-r="company" hover-class="tap-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="切换为装修公司身份">装修公司</view>
+      <view class="role-item {{role === 'designer' ? 'on' : ''}}" bindtap="setRole" data-r="designer" hover-class="tap-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="切换为设计师身份">设计师</view>
+      <view class="role-item {{role === 'owner' ? 'on' : ''}}" bindtap="setRole" data-r="owner" hover-class="tap-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="切换为业主身份">业主</view>
+    </view>
+    <view class="role-desc">{{roleDesc}}</view>
+  </view>
+
+  <view class="role-card" wx:else>
+    <view class="role-label">我的身份</view>
+    <view class="role-lock">业主 · 仅可查看</view>
+    <view class="role-desc">{{roleDesc}}</view>
+  </view>
+
+  <!-- 角色化快捷入口：名称/顺序/显隐见 utils/ui-config.js -->
+  <view class="role-quick {{quickCols === 2 ? 'cols-2' : ''}}" wx:if="{{quick.length}}">
+    <view class="rq-item" wx:for="{{quick}}" wx:key="key" bindtap="onAction" data-k="{{item.key}}" hover-class="tap-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="{{item.name}}，{{item.desc}}">
+      <image class="rq-ic-img" src="{{item.icon}}" mode="aspectFit" />
+      <view class="rq-name">{{item.name}}</view>
+      <view class="rq-desc">{{item.desc}}</view>
+    </view>
+  </view>
+
+  <!-- 数据统计：本机项目数/照片数，业主视图里没有意义 -->
+  <view class="stats" wx:if="{{!shareOwner}}">
+    <view class="stat-item">
+      <view class="stat-num">{{projectCount}}</view>
+      <view class="stat-label">装修项目</view>
+    </view>
+    <view class="stat-div"></view>
+    <view class="stat-item">
+      <view class="stat-num">{{siteCount}}</view>
+      <view class="stat-label">在施工地</view>
+    </view>
+    <view class="stat-div"></view>
+    <view class="stat-item">
+      <view class="stat-num">{{photoCount}}</view>
+      <view class="stat-label">留档照片</view>
+    </view>
+  </view>
+
+  <!-- 存储占用：默认收成一行摘要，点开才给进度条与清理入口；业主视角不出现 -->
+  <view class="storage-card" wx:if="{{!shareOwner}}">
+    <view class="sc-sum" bindtap="toggleStorage" hover-class="tap-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-expanded="{{storageOpen}}" aria-label="{{storageOpen ? '收起存储明细' : '展开存储明细与清理'}}">
+      <view class="sc-sum-main">
+        <view class="sc-sum-text">{{sumText}}</view>
+        <view class="sc-sum-warn" wx:if="{{sumWarn}}">{{sumWarn}}</view>
+      </view>
+      <view class="sc-sum-arrow {{storageOpen ? 'up' : ''}}">›</view>
+    </view>
+    <view class="sc-detail" wx:if="{{storageOpen}}">
+      <view class="sc-head">
+        <view class="sc-title">存储占用</view>
+        <view class="sc-clean" bindtap="cleanStorage" hover-class="tap-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="清理本地存储">清理</view>
+      </view>
+      <view class="sc-row">
+        <view class="sc-key">缓存数据</view>
+        <view class="sc-bar"><view class="sc-fill {{storageWarn ? 'warn' : ''}}" style="width:{{storagePct}}%"></view></view>
+        <view class="sc-val {{storageWarn ? 'warn' : ''}}">{{storageText}}</view>
+      </view>
+      <view class="sc-row">
+        <view class="sc-key">照片文件</view>
+        <view class="sc-bar"><view class="sc-fill {{fileWarn ? 'warn' : ''}}" style="width:{{filePct}}%"></view></view>
+        <view class="sc-val {{fileWarn ? 'warn' : ''}}">{{fileText}}</view>
+      </view>
+      <view class="sc-tip warn" wx:if="{{orphanCount}}">
+        {{orphanCount}} 个照片文件已不在任何项目中（{{orphanText}}），可安全清理
+      </view>
+      <view class="sc-tip warn" wx:elif="{{fileWarn}}">
+        本地照片已接近 200MB 上限，新拍照片可能存不下，建议先云端同步
+      </view>
+      <view class="sc-tip" wx:else>共 {{fileCount}} 个照片文件，清理只删除从未被引用的照片</view>
+    </view>
+  </view>
+
+  <!-- 设置类入口按「我的数据 / 公司与配置 / 关于与帮助」分组，顺序与名称仍听界面设置 -->
+  <view class="menu-sec" wx:for="{{sections}}" wx:for-item="sec" wx:key="title">
+    <view class="sec-title">{{sec.title}}</view>
+    <view class="menu">
+      <view class="menu-item" wx:for="{{sec.items}}" wx:key="key" bindtap="onAction" data-k="{{item.key}}" hover-class="tap-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="{{item.name}}{{item.desc ? '，' + item.desc : ''}}">
+        <image class="menu-ic-img" src="{{item.icon}}" mode="aspectFit" />
+        <view class="menu-main">
+          <view class="menu-name">{{item.name}}</view>
+          <view class="menu-desc" wx:if="{{item.desc}}">{{item.desc}}</view>
+        </view>
+        <view class="menu-tel" wx:if="{{item.key === 'phone'}}">{{phone || '未设置'}}</view>
+        <view class="menu-arrow">›</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="version">{{versionText}}</view>
+</view>

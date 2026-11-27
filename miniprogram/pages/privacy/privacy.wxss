@@ -1,0 +1,42 @@
+.page { padding: 40rpx 32rpx calc(40rpx + env(safe-area-inset-bottom)); background: var(--bg-card); min-height: 100vh; }
+.title { font-size: 40rpx; font-weight: 700; color: var(--text-primary); }
+.update { font-size: 24rpx; color: var(--text-secondary); margin: 12rpx 0 40rpx; }
+.section { margin-bottom: 36rpx; }
+.h { font-size: 28rpx; font-weight: 600; color: var(--text-primary); margin-bottom: 12rpx; }
+.p { font-size: 26rpx; color: var(--text-body); line-height: 1.8; }
+/* 如实告知类条款：需要用户真正看到，不能埋在普通正文里 */
+.p.warn {
+  background: var(--warn-bg);
+  border-left: 6rpx solid var(--warn-strong);
+  border-radius: 8rpx;
+  padding: 18rpx 20rpx;
+  margin-top: 12rpx;
+  color: var(--warn-text);
+}
+.contract-btn {
+  margin-top: 20rpx;
+  font-size: 26rpx;
+  color: var(--accent-color);
+  background: var(--bg-card);
+  border: 1rpx solid var(--accent-border);
+  border-radius: 12rpx;
+  line-height: 2.4;
+}
+.contract-btn::after { border: none; }
+
+/* 删除是破坏操作：红色描边，与无害操作区分开，热区撑到 88rpx */
+.wipe-btn {
+  margin-top: 24rpx;
+  min-height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  color: var(--accent-color);
+  background: var(--bg-card);
+  border: 2rpx solid var(--accent-color);
+  border-radius: 12rpx;
+}
+.wipe-btn:active { background: var(--accent-light); }
+.wipe-btn-hover { background: var(--accent-light); }
+.wipe-msg { margin-top: 16rpx; font-size: 24rpx; color: var(--text-secondary); line-height: 1.6; }

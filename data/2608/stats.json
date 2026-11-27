@@ -1,0 +1,39 @@
+{
+  "source": "/Users/wangshifu/Desktop/王师傅装修2608.xls",
+  "sheets": 102,
+  "reference_items": 112,
+  "project_sheets": 101,
+  "project_sheets_with_total": 101,
+  "mapped_db_rows": 24,
+  "new_items": 87,
+  "spaces": {
+    "厨房": {
+      "n": 137,
+      "p25": 1143,
+      "median": 1288,
+      "p75": 1517,
+      "p90": 1677
+    },
+    "阳台": {
+      "n": 19,
+      "p25": 1018,
+      "median": 1296,
+      "p75": 1380,
+      "p90": 1600
+    },
+    "客卧": {
+      "n": 35,
+      "p25": 113,
+      "median": 116,
+      "p75": 242,
+      "p90": 1677
+    },
+    "卫生间": {
+      "n": 5,
+      "p25": 1258,
+      "median": 1479,
+      "p75": 1666,
+      "p90": 1824
+    }
+  }
+}

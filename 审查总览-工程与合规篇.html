@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>装修助手小程序 · 工程与合规审查总览</title>
+<style>
+  :root{
+    --red:#c0392b; --red-dark:#a02818; --red-soft:#fdeceb;
+    --ink:#1a1a1a; --gray:#666; --line:#e8e8e8; --bg:#f5f6f8; --card:#fff;
+    --amber:#e67e22; --amber-soft:#fdf3e7; --green:#1e8449; --green-soft:#eaf6ef;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:14px; line-height:1.6; padding:32px 20px 60px;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+  header{
+    background:linear-gradient(135deg,var(--red),var(--red-dark));
+    color:#fff;border-radius:20px;padding:28px 32px;margin-bottom:24px;
+    box-shadow:0 10px 30px rgba(192,57,43,.18);
+  }
+  header h1{font-size:26px;font-weight:700;letter-spacing:.5px}
+  header p{opacity:.85;margin-top:6px;font-size:13px}
+  .kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}
+  .kpi div{
+    background:var(--card);border-radius:14px;padding:16px;text-align:center;
+    box-shadow:0 2px 10px rgba(0,0,0,.04);
+  }
+  .kpi b{display:block;font-size:24px;color:var(--red);font-weight:700}
+  .kpi span{font-size:12px;color:var(--gray)}
+  section{
+    background:var(--card);border-radius:18px;padding:24px 26px;margin-bottom:20px;
+    box-shadow:0 2px 12px rgba(0,0,0,.04);
+  }
+  h2{font-size:17px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  h2::before{content:"";width:4px;height:16px;background:var(--red);border-radius:2px}
+  .sub{font-size:12px;color:var(--gray);margin-bottom:18px}
+  /* 架构图 */
+  .arch{display:grid;grid-template-columns:1fr 120px 1fr;gap:0;align-items:center}
+  .arch-col{display:flex;flex-direction:column;gap:10px}
+  .node{
+    background:#fafafa;border:1px solid var(--line);border-radius:12px;
+    padding:12px 14px;font-size:13px;
+  }
+  .node b{display:block;font-size:13px;margin-bottom:2px}
+  .node span{color:var(--gray);font-size:12px}
+  .node.bad{border-color:#f3c7c2;background:var(--red-soft)}
+  .arrow{
+    text-align:center;color:var(--gray);font-size:12px;
+    padding:6px 4px;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);
+  }
+  .arrow b{display:block;color:var(--red);font-size:12px}
+  /* 体积条 */
+  .bar-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .bar-label{width:150px;font-size:12px;color:var(--ink);flex-shrink:0}
+  .bar-track{flex:1;background:#f0f1f3;border-radius:6px;height:22px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--red),#e74c3c)}
+  .bar-fill.warn{background:linear-gradient(90deg,var(--amber),#f0b27a)}
+  .bar-fill.ok{background:linear-gradient(90deg,#5dade2,#48c9b0)}
+  .bar-val{width:110px;text-align:right;font-size:12px;color:var(--gray);flex-shrink:0}
+  /* P0 卡片 */
+  .p0{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .card-p0{
+    border:1px solid #f3c7c2;background:var(--red-soft);border-radius:14px;padding:16px 18px;
+  }
+  .card-p0 .tag{
+    display:inline-block;background:var(--red);color:#fff;font-size:11px;
+    padding:2px 8px;border-radius:6px;font-weight:600;margin-bottom:8px;
+  }
+  .card-p0 h3{font-size:15px;margin-bottom:6px}
+  .card-p0 p{font-size:12.5px;color:#5a3330}
+  .card-p0 code{
+    background:rgba(0,0,0,.06);padding:1px 5px;border-radius:4px;font-size:11.5px;
+  }
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{
+    text-align:left;background:#fafafa;padding:10px 12px;font-weight:600;
+    border-bottom:2px solid var(--line);font-size:12px;color:var(--gray);
+  }
+  td{padding:10px 12px;border-bottom:1px solid #f2f2f2;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .sev{
+    display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600;white-space:nowrap;
+  }
+  .s0{background:var(--red);color:#fff}
+  .s1{background:var(--amber-soft);color:#9c5a12}
+  .s2{background:#eef2f7;color:#4a5568}
+  .sc{background:var(--red-soft);color:#8e2c21}
+  /* 时间轴 */
+  .tl{position:relative;padding-left:26px}
+  .tl::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
+  .tl-item{position:relative;margin-bottom:18px}
+  .tl-item::before{
+    content:"";position:absolute;left:-23px;top:6px;width:12px;height:12px;
+    border-radius:50%;background:var(--red);border:2px solid #fff;box-shadow:0 0 0 2px var(--red-soft);
+  }
+  .tl-item.amber::before{background:var(--amber);box-shadow:0 0 0 2px var(--amber-soft)}
+  .tl-item.gray::before{background:#a0aec0;box-shadow:0 0 0 2px #eef2f7}
+  .tl-item h4{font-size:14px;margin-bottom:6px}
+  .tl-item .when{font-size:11px;color:var(--red);font-weight:600;margin-bottom:4px}
+  .tl-item ul{list-style:none;font-size:12.5px;color:#444}
+  .tl-item li{padding:2px 0 2px 14px;position:relative}
+  .tl-item li::before{content:"›";position:absolute;left:0;color:var(--gray)}
+  .note{
+    background:#fafafa;border-left:3px solid var(--red);border-radius:0 10px 10px 0;
+    padding:12px 16px;font-size:13px;margin-top:14px;
+  }
+  @media(max-width:820px){
+    .kpi{grid-template-columns:repeat(3,1fr)}
+    .p0{grid-template-columns:1fr}
+    .arch{grid-template-columns:1fr}
+    .arrow{transform:rotate(90deg)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>装修助手小程序 · 工程与合规审查总览</h1>
+  <p>第四篇：工程架构 / 存储治理 / 性能 / 后端安全 / 隐私合规 · 2026-10-27 · 前三篇结论已逐条复核，全部属实</p>
+</header>
+
+<div class="kpi">
+  <div><b>15</b><span>页面</span></div>
+  <div><b>9,142</b><span>代码行</span></div>
+  <div><b>1.0MB</b><span>主包体积</span></div>
+  <div><b>6</b><span>P0 致命项</span></div>
+  <div><b>32</b><span>新增问题总数</span></div>
+</div>
+
+<section>
+  <h2>系统全景与风险点位置</h2>
+  <p class="sub">三个结构性事实决定了后面大部分问题</p>
+  <div class="arch">
+    <div class="arch-col">
+      <div class="node"><b>小程序端 · 15 页面</b><span>storage 全量读写 + 本地永久文件</span></div>
+      <div class="node bad"><b>storage / 本地文件</b><span>10MB + 200MB 上限，无用量展示与清理入口</span></div>
+      <div class="node"><b>api.js · 739 行</b><span>分区时间戳合并、墓碑、上传队列（设计良好）</span></div>
+    </div>
+    <div class="arrow">
+      <b>wx.request</b>→<br>api.php
+      <div style="height:10px"></div>
+      <b>uploadFile</b>→<br>upload.php
+    </div>
+    <div class="arch-col">
+      <div class="node bad"><b>api.php</b><span>无限流 · push 全量覆写 · calc_quote 无缓存</span></div>
+      <div class="node bad"><b>upload.php</b><span>不校验 pid 归属 · 无配额</span></div>
+      <div class="node bad"><b>uploads/ 静态直出</b><span>照片 URL 无签名、无鉴权、无过期</span></div>
+      <div class="node bad"><b>MySQL</b><span>schema.sql 与 api.php 字段不一致</span></div>
+    </div>
+  </div>
+  <div class="note">
+    <b>密钥链条：</b>微信 AppSecret 同时被用作 code2session 凭证、登录令牌 HMAC 密钥、分享令牌 HMAC 密钥 ——
+    一把钥匙开所有门，泄露即可伪造任意用户身份读取全部客户信息与照片。
+  </div>
+</section>
+
+<section>
+  <h2>主包体积构成 · 132KB 是纯垃圾</h2>
+  <p class="sub">packOptions.ignore 为空 → 根目录所有文件参与打包，且小程序包可被解包</p>
+  <div class="bar-row">
+    <div class="bar-label">页面代码 (wxml/wxss/json)</div>
+    <div class="bar-track"><div class="bar-fill ok" style="width:43%"></div></div>
+    <div class="bar-val">440KB</div>
+  </div>
+  <div class="bar-row">
+    <div class="bar-label">assets 图片资源</div>
+    <div class="bar-track"><div class="bar-fill warn" style="width:35%"></div></div>
+    <div class="bar-val">360KB</div>
+  </div>
+  <div class="bar-row">
+    <div class="bar-label">四张 256px 工具图</div>
+    <div class="bar-track"><div class="bar-fill" style="width:25%"></div></div>
+    <div class="bar-val">255KB · 可降到 60KB</div>
+  </div>
+  <div class="bar-row">
+    <div class="bar-label">根目录 md + 未命名.png</div>
+    <div class="bar-track"><div class="bar-fill" style="width:13%"></div></div>
+    <div class="bar-val">132KB · 应全部排除</div>
+  </div>
+  <div class="bar-row">
+    <div class="bar-label">utils + app 层</div>
+    <div class="bar-track"><div class="bar-fill ok" style="width:6%"></div></div>
+    <div class="bar-val">52KB</div>
+  </div>
+</section>
+
+<section>
+  <h2>P0 致命项 · 建议 72 小时内处理</h2>
+  <p class="sub">特征：可导致数据泄露、数据永久丢失，或核心功能直接不可用</p>
+  <div class="p0">
+    <div class="card-p0">
+      <span class="tag">P0-1 数据安全</span>
+      <h3>令牌密钥 = 微信 AppSecret</h3>
+      <p><code>mp-auth.php</code> 用 <code>wx_secret</code> 签登录令牌与分享令牌。拿到它即可伪造任意 openid 的令牌，<code>pull</code> 出全部项目：客户姓名、电话、地址、定位坐标、量房照片。需拆分为独立密钥并存入环境变量。</p>
+    </div>
+    <div class="card-p0">
+      <span class="tag">P0-2 密钥管理</span>
+      <h3>明文密钥四散</h3>
+      <p><code>server/config.php</code> 明文存数据库密码与 AppSecret；<code>项目全案手册.md</code> 明文存服务器 root 密码；<code>project.config.json</code> 含 AppID。且项目无 Git 忽略配置，误传即泄露。<b>处理完需立即轮换。</b></p>
+    </div>
+    <div class="card-p0">
+      <span class="tag">P0-3 包体污染</span>
+      <h3>132KB 审查报告会被打进包</h3>
+      <p>三份 md（44KB）+ <code>未命名.png</code>（88KB）随版本发布出去。这不只是体积问题 —— 小程序包可被解包，等于把内部架构与后端弱点一并公开。配置 <code>packOptions.ignore</code> 并移出项目目录。</p>
+    </div>
+    <div class="card-p0">
+      <span class="tag">P0-4 隐私合规</span>
+      <h3>照片 URL 无鉴权</h3>
+      <p><code>uploads/</code> 由 Nginx 静态直出，无签名无过期。而隐私政策写的是「照片地址需通过分享链接访问」，<b>声明与实际不符</b>。建议上 <code>secure_link</code> 签名 URL（7 天过期）或 PHP 鉴权代理。</p>
+    </div>
+    <div class="card-p0">
+      <span class="tag">P0-5 功能失效</span>
+      <h3>分享给业主的链接拿不到</h3>
+      <p><code>construction.js:450</code> 的 <code>onShareAppMessage</code> 返回 Promise，框架要求同步返回对象 → 分享卡片拿到空配置。改为提前预生成 token 缓存后同步返回。</p>
+    </div>
+    <div class="card-p0">
+      <span class="tag">P0-6 功能失效</span>
+      <h3>「更多」菜单点了没反应</h3>
+      <p><code>measure.js:1158</code> 的 <code>itemList</code> 有 7 项，超出微信 6 项上限，调用直接 fail 且没有 fail 回调，用户点击后毫无反馈。拆为二级菜单或砍到 6 项。</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>完整问题清单 · 32 项</h2>
+  <p class="sub">P0 致命 · P1 数据与后端 · P2 性能工程 · C 合规审核 · B 业务维护</p>
+  <table>
+    <thead>
+      <tr><th style="width:70px">级别</th><th style="width:150px">问题</th><th>说明</th><th style="width:150px">位置</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="sev s0">P0</span></td><td>密钥复用</td><td>AppSecret 兼作令牌签名密钥</td><td>lib/mp-auth.php:20,52</td></tr>
+      <tr><td><span class="sev s0">P0</span></td><td>明文密钥</td><td>DB 密码 / AppSecret / root 密码明文落盘</td><td>server/config.php · 全案手册</td></tr>
+      <tr><td><span class="sev s0">P0</span></td><td>包体污染</td><td>132KB 垃圾文件 + 内部报告随包发布</td><td>miniprogram 根目录</td></tr>
+      <tr><td><span class="sev s0">P0</span></td><td>照片裸奔</td><td>静态直出无鉴权，与隐私政策不符</td><td>upload.php · Nginx</td></tr>
+      <tr><td><span class="sev s0">P0</span></td><td>分享失效</td><td>异步返回 Promise</td><td>construction.js:450</td></tr>
+      <tr><td><span class="sev s0">P0</span></td><td>菜单无响应</td><td>7 项超上限且无 fail 回调</td><td>measure.js:1158</td></tr>
+
+      <tr><td><span class="sev s1">P1</span></td><td>存储无治理</td><td>无用量展示/清理入口，照片静默丢失</td><td>measure.js:536</td></tr>
+      <tr><td><span class="sev s1">P1</span></td><td>全量读写</td><td>每次保存+onHide 全量 push，弱网排队</td><td>app.js:52 · api.js:329</td></tr>
+      <tr><td><span class="sev s1">P1</span></td><td>撤销形同虚设</td><td>5 秒窗口，切后台立即提交云端删除</td><td>history.js:88</td></tr>
+      <tr><td><span class="sev s1">P1</span></td><td>时区 Bug</td><td>UTC 串直接切片，显示早 8 小时</td><td>sites.js:32</td></tr>
+      <tr><td><span class="sev s1">P1</span></td><td>LWW 覆盖</td><td>服务端不比版本，多设备并发互相覆盖</td><td>api.php:83</td></tr>
+      <tr><td><span class="sev s1">P1</span></td><td>无限流</td><td>login/push/upload 全部裸奔</td><td>api.php 整体</td></tr>
+      <tr><td><span class="sev s1">P1</span></td><td>报价接口无缓存</td><td>公开无鉴权 + 每次 4 表 JOIN 全量返回</td><td>api.php:278</td></tr>
+      <tr><td><span class="sev s1">P1</span></td><td>上传无归属校验</td><td>可往任意 pid 传图，无配额</td><td>upload.php:34</td></tr>
+      <tr><td><span class="sev s1">P1</span></td><td>schema 不一致</td><td>缺 account_type/account/openid 列，新环境即崩</td><td>schema.sql vs api.php</td></tr>
+      <tr><td><span class="sev s1">P1</span></td><td>无 API 版本</td><td>协议升级后旧包无法收敛</td><td>api.php</td></tr>
+
+      <tr><td><span class="sev s2">P2</span></td><td>图片过大</td><td>四张 256px 图 255KB，可降到 60KB</td><td>assets/tool-*.png</td></tr>
+      <tr><td><span class="sev s2">P2</span></td><td>setData 粒度</td><td>每次按键传整棵房间树</td><td>measure.js / history.js:21</td></tr>
+      <tr><td><span class="sev s2">P2</span></td><td>无异常兜底</td><td>未注册 onError / onUnhandledRejection</td><td>app.js</td></tr>
+      <tr><td><span class="sev s2">P2</span></td><td>无热更新</td><td>缺 wx.getUpdateManager</td><td>app.js</td></tr>
+      <tr><td><span class="sev s2">P2</span></td><td>旧 Canvas API</td><td>createCanvasContext / getImageInfo 已不推荐</td><td>quote.js:638 · measure.js:864</td></tr>
+      <tr><td><span class="sev s2">P2</span></td><td>页面栈成环</td><td>40 处 navigateTo，工具页互跳必溢出</td><td>全项目</td></tr>
+      <tr><td><span class="sev s2">P2</span></td><td>无骨架屏</td><td>项目多时列表白屏</td><td>history / sites</td></tr>
+      <tr><td><span class="sev s2">P2</span></td><td>无埋点</td><td>不知道功能使用率与流失点</td><td>全项目</td></tr>
+      <tr><td><span class="sev s2">P2</span></td><td>无深色/无障碍</td><td>颜色硬编码，无 aria-label</td><td>app.wxss</td></tr>
+
+      <tr><td><span class="sev sc">C-1</span></td><td>无内容安全</td><td>UGC 图片与文案未过 imgSecCheck/msgSecCheck</td><td>construction / measure</td></tr>
+      <tr><td><span class="sev sc">C-2</span></td><td>注销仅电话</td><td>PIPL 要求便捷删除途径</td><td>privacy.wxml:31</td></tr>
+      <tr><td><span class="sev sc">C-3</span></td><td>政策与实现不符</td><td>照片裸访问 / 留资页收手机号</td><td>privacy.wxml:36</td></tr>
+      <tr><td><span class="sev sc">C-4</span></td><td>版本描述不实</td><td>称「数据只在本地」，实际有云同步</td><td>上线提交内容.md</td></tr>
+      <tr><td><span class="sev sc">C-5</span></td><td>位置权限</td><td>需在后台申请并与隐私指引勾选项一致</td><td>app.json:50</td></tr>
+      <tr><td><span class="sev sc">C-6</span></td><td>类目风险</td><td>「工具-效率」与留资/报价营销不匹配</td><td>mp 后台</td></tr>
+
+      <tr><td><span class="sev s2">B-1</span></td><td>配置硬编码</td><td>价格/品牌库/户型改一次就要发一次版</td><td>brand.js · price.js</td></tr>
+      <tr><td><span class="sev s2">B-2</span></td><td>报价口径不一</td><td>远程分项与本地估算价差明显</td><td>quote.js</td></tr>
+      <tr><td><span class="sev s2">B-3</span></td><td>无获客闭环</td><td>业主看完进度即走，无留资入口</td><td>construction</td></tr>
+      <tr><td><span class="sev s2">B-4</span></td><td>重复代码</td><td>buildQuoteView/formatNow/NODE_KEYS 各多份</td><td>project · construction · mine · sync</td></tr>
+      <tr><td><span class="sev s2">B-5</span></td><td>巨型文件</td><td>measure.js 1329 行</td><td>pages/measure</td></tr>
+      <tr><td><span class="sev s2">B-6</span></td><td>无版本控制</td><td>无 Git / lint / CI / 测试</td><td>项目根</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>修复路线图</h2>
+  <p class="sub">按「先止血、再治本、后演进」三批推进</p>
+  <div class="tl">
+    <div class="tl-item">
+      <div class="when">第一批 · 72 小时内 · 约 2 人日</div>
+      <h4>止血：密钥轮换 + 功能复活</h4>
+      <ul>
+        <li>轮换 AppSecret 与数据库密码，密钥改环境变量，删除 server 根目录 config.php 副本</li>
+        <li>令牌签名密钥与 wx_secret 拆分，分享令牌再用独立密钥</li>
+        <li>配置 packOptions.ignore，三份 md 与 未命名.png 移出 miniprogram</li>
+        <li>onShareAppMessage 改同步返回 + 预生成 token</li>
+        <li>「更多」菜单拆到 6 项以内并补 fail 回调</li>
+        <li>修复 sites.js 时区显示（UTC 串禁止直接切片）</li>
+      </ul>
+    </div>
+    <div class="tl-item amber">
+      <div class="when">第二批 · 2 周内</div>
+      <h4>治本：数据不丢 + 容量可治理 + 后端可控</h4>
+      <ul>
+        <li>「我的」加存储用量卡片与清理入口，saveFile 失败必须提示</li>
+        <li>push/pull 改增量（since 时间戳），同步频率 1.2s 改为 5s 且 onHide 不全量推</li>
+        <li>服务端 push 按 updated_at 比较后再写入，冲突返回 409</li>
+        <li>撤销窗口延到 30 秒，onHide 不提交删除</li>
+        <li>后端限流 + calc_quote 结果缓存 + upload 归属校验与配额</li>
+        <li>schema.sql 合并 upgrade_account 变更</li>
+        <li>接入 wx.getUpdateManager + 全局错误上报</li>
+      </ul>
+    </div>
+    <div class="tl-item gray">
+      <div class="when">第三批 · 迭代</div>
+      <h4>演进：合规过审 + 可运营 + 可维护</h4>
+      <ul>
+        <li>接入 imgSecCheck / msgSecCheck，隐私政策加线上删除入口</li>
+        <li>价格表与品牌库配置化下移到服务端，前端带缓存</li>
+        <li>图片瘦身到 60KB 以内，低频五个页面拆分包</li>
+        <li>setData 改路径式局部更新，输入加防抖</li>
+        <li>建立 Git + lint + 关键路径回归脚本</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section style="background:linear-gradient(135deg,#fff,#fdeceb)">
+  <h2>一句话结论</h2>
+  <p style="margin-top:10px;font-size:14.5px;line-height:1.8">
+    功能完成度很高，同步合并机制（分区时间戳、删除墓碑、上传队列）的设计水平明显超出同类小程序。
+    但整体仍是<b>「一次性交付」</b>状态：密钥管理、存储治理、容量上限、后端限流、合规声明这几项都还是个人项目的做法。
+    前三篇发现的是<b>「功能不好用」</b>，本篇发现的是<b>「数据会丢、会被拿走、过不了审」</b>——
+    建议按三批顺序推进，第一批 6 项优先做，成本不到两天。
+  </p>
+</section>
+
+</div>
+</body>
+</html>

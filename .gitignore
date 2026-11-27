@@ -1,0 +1,60 @@
+# ==================== 凭据与隐私：绝不入库 ====================
+# 服务器 root 密码（脚本运行时从此读取，权限 600）
+scripts/_creds.txt
+
+# 数据库密码 / 微信 AppSecret
+server/config.php
+server/private/
+project.private.config.json
+
+# 以下文件内含明文凭据，保留在磁盘上供你查阅，但不进版本库
+# （root 密码 / 数据库密码 / 阿里云 key）
+项目全案手册.md
+迁移与变更记录-20261027.md
+check_server.ps1
+
+# 线上文件副本（api-live.php / config-live.php 等）与抓取产物，等同线上凭据
+.tmp/
+.dumate/
+
+# 一次性排查脚本：截图/探针用完即弃，别混进产品代码
+scripts/_*.js
+scripts/_*.py
+scripts/_*.php
+scripts/_*.png
+scripts/devtools_*.js
+scripts/devtools-test/
+scripts/mac-check/
+scripts/out-dt/
+
+# ==================== AI 记忆 / 系统文件 ====================
+.workbuddy/
+.workbuddy-ai/
+.qoder/
+.DS_Store
+Thumbs.db
+
+# ==================== 备份 / 数据库导出 ====================
+backup/
+migrate/
+*.tar.gz
+*.sql.bak
+
+# ==================== 依赖与缓存 ====================
+node_modules/
+__pycache__/
+*.pyc
+miniprogram_npm/
+
+# ==================== IDE ====================
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ==================== 杂项 ====================
+未命名.png
+*.log
+
+# AI 生成的营销封面原图：代码未引用，留在磁盘备用，不进版本库
+vibe_images/

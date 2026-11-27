@@ -1,0 +1,118 @@
+<page-meta page-style="{{themeStyle}}" />
+<view class="page">
+  <view class="page-title">品牌参考</view>
+  <view class="page-desc">先算清装修之外还要花多少，再看主材/软装/家具/家电的品牌与价位</view>
+
+  <!-- 户型预算：只估业主自购的主材/软装/家具/家电，施工由报价页按实测算 -->
+  <view class="budget-card" id="sec-budget">
+    <view class="budget-head">
+      <view class="budget-title">入住总预算（不含施工）</view>
+      <view class="budget-tag">主材+软装+家具+家电</view>
+    </view>
+
+    <view class="budget-chips">
+      <view wx:for="{{houses}}" wx:key="key"
+            class="b-chip {{houseKey===item.key?'on':''}}"
+            bindtap="setHouse" data-k="{{item.key}}" hover-class="b-chip-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="按{{item.label}}估算预算">{{item.label}}</view>
+    </view>
+
+    <view class="budget-area">
+      <text class="ba-label">建筑面积</text>
+      <input class="ba-input" type="digit" value="{{area}}" bindinput="onAreaInput" />
+      <text class="ba-unit">㎡</text>
+    </view>
+
+    <view class="budget-chips">
+      <text class="bc-label">预算档次</text>
+      <view class="b-chip {{budgetLevel==='eco'?'on':''}}" bindtap="setBudgetLevel" data-v="eco" hover-class="b-chip-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="预算档次选经济">经济</view>
+      <view class="b-chip {{budgetLevel==='mid'?'on':''}}" bindtap="setBudgetLevel" data-v="mid" hover-class="b-chip-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="预算档次选中档">中档</view>
+      <view class="b-chip {{budgetLevel==='lux'?'on':''}}" bindtap="setBudgetLevel" data-v="lux" hover-class="b-chip-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="预算档次选高端">高端</view>
+    </view>
+
+    <view class="budget-list">
+      <block wx:for="{{budgetRows}}" wx:key="key">
+        <view class="budget-row" bindtap="toggleBudgetGroup" data-k="{{item.key}}" aria-role="button" aria-label="展开{{item.name}}明细">
+          <view class="br-left">
+            <view class="br-name">{{item.name}}<text class="br-toggle">{{item.open ? '收起' : '明细'}}</text></view>
+            <view class="br-desc">{{item.desc}}</view>
+          </view>
+          <view class="br-right">
+            <text class="br-val">{{item.val}}</text>
+            <text class="br-arrow {{item.open ? 'up' : ''}}">▾</text>
+          </view>
+        </view>
+        <view class="bd-items" wx:if="{{item.open}}">
+          <view class="bd-item" wx:for="{{item.items}}" wx:for-item="it" wx:key="name">
+            <view class="bdi-left">
+              <text class="bdi-name">{{it.name}}</text>
+              <text class="bdi-basis">{{it.basis}}</text>
+            </view>
+            <text class="bdi-val">{{it.val}}</text>
+          </view>
+        </view>
+      </block>
+      <view class="budget-total">
+        <text class="bt-label">合计（不含施工）</text>
+        <text class="bt-val">{{budgetTotal}}</text>
+      </view>
+    </view>
+
+    <view class="budget-note">按建筑面积拆分：客餐厅约32%（铺瓷砖）、卧室约38%（铺木地板）、厨卫约22%（墙地砖）、阳台约8%，瓷砖/地板含5%损耗。单价为材料自购价，不含人工与辅材。</view>
+    <view class="budget-note">报价页「全包」里的主材是按施工费比例给的额度，和这里不要相加；报价页管施工预算，这里管自购材料与入住，两本账按实际结算。</view>
+  </view>
+
+  <!-- 不是每户都做、但很容易漏算的开支；单列且不计入上方合计 -->
+  <view class="extras-card">
+    <view class="extras-head">
+      <view class="extras-title">容易漏掉的开支</view>
+      <view class="extras-tag">未计入合计</view>
+    </view>
+    <view class="extra-row" wx:for="{{extras}}" wx:key="name">
+      <view class="ex-left">
+        <text class="ex-name">{{item.name}}</text>
+        <text class="ex-note">{{item.note}}</text>
+      </view>
+      <text class="ex-price">{{item.price}}</text>
+    </view>
+  </view>
+
+  <scroll-view scroll-x class="tab-bar" id="sec-brands">
+    <view wx:for="{{tabs}}" wx:key="key" class="tab {{active===item.key?'on':''}}" bindtap="switchTab" data-k="{{item.key}}">{{item.name}}</view>
+  </scroll-view>
+
+  <view class="filter-bar">
+    <text class="filter-tip">品牌列表</text>
+    <view class="f-chip {{levelFilter==='all'?'on':''}}" bindtap="setLevel" data-v="all" hover-class="f-chip-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="显示全部档次品牌">全部</view>
+    <view class="f-chip {{levelFilter==='经济'?'on':''}}" bindtap="setLevel" data-v="经济" hover-class="f-chip-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="只看经济档品牌">经济</view>
+    <view class="f-chip {{levelFilter==='中档'?'on':''}}" bindtap="setLevel" data-v="中档" hover-class="f-chip-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="只看中档品牌">中档</view>
+    <view class="f-chip {{levelFilter==='高端'?'on':''}}" bindtap="setLevel" data-v="高端" hover-class="f-chip-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="只看高端品牌">高端</view>
+  </view>
+
+  <block wx:for="{{groups}}" wx:key="cat">
+    <view class="cat-title">{{index + 1}}. {{item.cat}} <text class="cat-count">{{item.brands.length}}个品牌</text></view>
+    <view class="card brand-card" wx:for="{{item.brands}}" wx:for-item="b" wx:key="n">
+      <view class="brand-row">
+        <view class="brand-avatar">{{b.n[0]}}</view>
+        <view class="brand-left">
+          <view class="brand-name">
+            {{b.n}}
+            <text class="brand-used" wx:if="{{b.used}}">本工地采用</text>
+          </view>
+          <view class="brand-d">{{b.d}}</view>
+        </view>
+        <view class="brand-right">
+          <view class="brand-level {{b.l==='高端'?'lv-high':b.l==='中档'?'lv-mid':'lv-econ'}}">{{b.l}}</view>
+          <view class="brand-p">{{b.p}}</view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 按档次筛选后某类目可能 0 结果，给明确提示，避免整屏空白像加载失败 -->
+  <view class="empty" wx:if="{{!hasResult}}">
+    <view class="empty-text">这个档次下暂无该类目材料</view>
+    <view class="empty-hint">切换到「全部」档次看看，或换一个类目</view>
+  </view>
+
+  <view class="fine">品牌与价位仅作选购入门参考，不替代实际选样与合同。</view>
+</view>

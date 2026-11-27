@@ -1,0 +1,328 @@
+.page { padding: 24rpx 24rpx 220rpx; }
+.page-title { font-size: 40rpx; font-weight: 700; color: var(--text-primary); }
+.page-desc { font-size: 24rpx; color: var(--text-secondary); margin: 8rpx 0 24rpx; line-height: 1.5; }
+
+/* 基本信息：收起时只留两行摘要 */
+.info-head { display: flex; align-items: center; gap: 12rpx; min-height: 76rpx; }
+.info-head:active { background: var(--bg-hover); }
+.info-head-hover { background: var(--bg-hover); }
+.info-main { flex: 1; }
+.info-title { font-size: 28rpx; font-weight: 600; color: var(--text-primary); }
+.info-sum { font-size: 24rpx; color: var(--text-body); margin-top: 6rpx; }
+.info-sub { font-size: 24rpx; color: var(--text-secondary); margin-top: 4rpx; }
+.info-head + .size-grid { margin-top: 20rpx; }
+
+/* 房间内分区折叠头 */
+.sec-head {
+  display: flex; align-items: center; gap: 12rpx;
+  min-height: 76rpx; margin-top: 16rpx;
+  border-top: 1rpx solid var(--border-color);
+}
+.sec-head:active { background: var(--bg-hover); }
+.sec-head-hover { background: var(--bg-hover); }
+.sec-title { font-size: 26rpx; font-weight: 600; color: var(--text-primary); }
+.sec-meta { flex: 1; text-align: right; font-size: 24rpx; color: var(--text-secondary); }
+.sec-arrow { font-size: 26rpx; color: var(--text-secondary); }
+
+.field { margin-bottom: 16rpx; }
+.label { font-size: 24rpx; color: var(--text-tertiary); margin-bottom: 8rpx; }
+.label-row { display: flex; align-items: baseline; justify-content: space-between; }
+.label-act {
+  flex-shrink: 0; font-size: 24rpx; color: var(--accent-color);
+  background: var(--accent-light); padding: 6rpx 16rpx; border-radius: 999rpx;
+}
+.label-act:active { background: var(--accent-border); }
+.input { background: var(--bg-input); border-radius: 14rpx; padding: 18rpx 20rpx; font-size: 28rpx; }
+.picker { background: var(--bg-input); border-radius: 14rpx; padding: 18rpx 20rpx; font-size: 28rpx; }
+
+.loc-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16rpx; }
+.loc-info { font-size: 24rpx; color: var(--text-secondary); }
+.loc-btn { font-size: 24rpx; color: var(--accent-color); background: var(--accent-light); padding: 18rpx 24rpx; border-radius: 10rpx; }
+.loc-btn:active { background: var(--accent-border); }
+.loc-btn-hover { background: var(--accent-border); }
+
+.size-grid { display: flex; gap: 16rpx; }
+.size-grid .field { flex: 1; }
+
+.cat-title {
+  font-size: 28rpx; font-weight: 600; margin: 28rpx 0 12rpx; color: var(--text-primary);
+  display: flex; justify-content: space-between; align-items: center;
+}
+
+.room-progress {
+  font-size: 24rpx; color: var(--warn-text); background: var(--warn-bg);
+  border: 1rpx solid var(--warn-border); border-radius: 12rpx;
+  padding: 12rpx 18rpx; margin-bottom: 12rpx;
+}
+
+.room-card { border-left: 6rpx solid var(--border-color); padding: 24rpx 24rpx; }
+.room-card.has-photo { border-left-color: var(--accent-color); }
+.room-head { display: flex; justify-content: space-between; align-items: center; }
+/* 点整行折叠/展开，补个按压反馈（原先完全没有可点暗示）；view 不透传 :active，走 hover-class */
+.room-head:active { background: var(--bg-hover); }
+.room-head-hover { background: var(--bg-hover); }
+.room-name { font-size: 28rpx; font-weight: 600; color: var(--text-primary); flex: 1; }
+.room-area-mini { font-size: 24rpx; color: var(--accent-color); font-weight: 700; margin-left: 12rpx; }
+.room-area-mini.pending { color: var(--warn-text); font-weight: 400; font-size: 24rpx; }
+.room-photo-tag {
+  display: inline-flex; align-items: center; gap: 4rpx;
+  vertical-align: middle;
+  font-size: 24rpx; color: var(--accent-color); font-weight: 400;
+  background: var(--accent-light); border-radius: 8rpx;
+  padding: 2rpx 10rpx 2rpx 6rpx; margin-left: 12rpx;
+}
+.rpt-ic { width: 26rpx; height: 26rpx; }
+/* 排序与删除紧邻，热区都撑开并拉开间距，避免想调顺序却误删房间 */
+.room-actions { display: flex; align-items: center; gap: 20rpx; }
+.room-sort { font-size: 28rpx; color: var(--text-secondary); padding: 14rpx 18rpx; }
+.room-sort.dim { color: var(--border-color); }
+.room-del {
+  font-size: 24rpx; color: var(--accent-color); padding: 14rpx 20rpx;
+  min-height: 88rpx; display: flex; align-items: center;
+}
+.room-arrow { font-size: 28rpx; color: var(--text-secondary); }
+/* 房间底部收起：补一个不用滚回顶部的入口 */
+.room-done {
+  display: flex; align-items: center; justify-content: center; gap: 8rpx;
+  min-height: 76rpx; margin-top: 20rpx;
+  border-top: 1rpx solid var(--border-color);
+  font-size: 26rpx; color: var(--accent-color);
+}
+.room-done-hover { background: var(--bg-hover); }
+.room-done-arrow { font-size: 24rpx; }
+
+.custom-name { margin-top: 12rpx; }
+.room-grid { display: flex; gap: 12rpx; margin-top: 16rpx; }
+.room-grid .field { flex: 1; }
+.room-area { font-size: 24rpx; color: var(--accent-color); margin: 12rpx 0; }
+.room-area.warn { color: var(--warn-text); font-size: 24rpx; }
+.field-err { font-size: 24rpx; color: var(--accent-color); margin-top: 6rpx; line-height: 1.4; }
+
+.issue-row { display: flex; flex-wrap: wrap; gap: 8rpx; }
+/* 现场要连续勾十几个问题项，热区太小很低效 */
+.issue-chip {
+  font-size: 24rpx; padding: 16rpx 22rpx; border-radius: 10rpx;
+  background: var(--bg-section); color: var(--text-body);
+  min-height: 76rpx; display: inline-flex; align-items: center;
+  transition: transform 0.15s;
+}
+.issue-chip:active { transform: scale(0.95); }
+.issue-chip-hover { transform: scale(0.95); }
+.issue-chip.on { background: var(--accent-color); color: var(--on-accent); }
+.chip-ck { margin-right: 4rpx; }
+.issue-add { background: var(--bg-card); color: var(--accent-color); border: 1rpx dashed var(--accent-color); }
+
+/* 拆改清单：自动量按尺寸计价，不再铺输入行；只给隔墙/橱柜这类手量项留输入框 */
+.demo-hint { margin-top: 10rpx; font-size: 24rpx; color: var(--text-tertiary); }
+.demo-list { margin-top: 12rpx; display: flex; flex-direction: column; gap: 10rpx; }
+.demo-line { display: flex; align-items: center; gap: 12rpx; }
+.demo-name { font-size: 24rpx; color: var(--text-body); min-width: 140rpx; }
+.demo-qty {
+  width: 150rpx; height: 68rpx; padding: 0 16rpx; box-sizing: border-box;
+  background: var(--bg-section); border-radius: 8rpx;
+  font-size: 26rpx; color: var(--text-primary); text-align: center;
+}
+.demo-unit { font-size: 24rpx; color: var(--text-secondary); }
+.label-sub { margin-top: 16rpx; }
+
+/* 更换项：数量 + 单位 + 甲供/含报价 分段 */
+.rep-list { display: flex; flex-direction: column; gap: 10rpx; }
+.rep-line { display: flex; align-items: center; gap: 12rpx; }
+.rep-name { font-size: 24rpx; color: var(--text-body); min-width: 140rpx; }
+.rep-line-door { align-items: flex-start; }
+.rep-line-door .rep-name { line-height: 60rpx; }
+.rep-qty {
+  width: 130rpx; height: 68rpx; padding: 0 16rpx; box-sizing: border-box;
+  background: var(--bg-section); border-radius: 8rpx;
+  font-size: 26rpx; color: var(--text-primary); text-align: center;
+}
+.rep-unit { font-size: 24rpx; color: var(--text-secondary); min-width: 44rpx; }
+/* 门型：木门 / 平开门 / 推拉门，窄屏自动换行 */
+.door-types { display: flex; flex-wrap: wrap; gap: 8rpx; }
+.door-type {
+  min-height: 60rpx; padding: 0 16rpx; display: flex; align-items: center;
+  font-size: 24rpx; color: var(--text-secondary);
+  border: 1rpx solid var(--border-color); border-radius: 30rpx;
+}
+.door-type.on { color: var(--accent-color); border-color: var(--accent-color); background: var(--accent-light); }
+/* 门用开关：热区兜到 44px，视觉轨道做小，和输入框同一行对齐 */
+.rep-toggle { display: flex; align-items: center; gap: 10rpx; min-height: 76rpx; padding-right: 4rpx; }
+.rep-track {
+  position: relative; width: 72rpx; height: 40rpx; border-radius: 20rpx;
+  background: var(--border-color); transition: background .15s;
+}
+.rep-track.on { background: var(--accent-color); }
+.rep-knob {
+  position: absolute; top: 4rpx; left: 4rpx; width: 32rpx; height: 32rpx;
+  border-radius: 50%; background: var(--slider-thumb); transition: left .15s;
+}
+.rep-track.on .rep-knob { left: 36rpx; }
+.rep-state { font-size: 24rpx; color: var(--text-secondary); min-width: 88rpx; }
+/* 窗面积由逐扇尺寸汇总，这里只读展示 */
+.rep-val { font-size: 24rpx; color: var(--text-body); }
+
+/* 窗户逐扇尺寸：宽 × 高 → 单扇面积 */
+.win-box {
+  margin: 2rpx 0 8rpx; padding: 12rpx 16rpx;
+  background: var(--bg-section); border-radius: 12rpx;
+  display: flex; flex-direction: column; gap: 8rpx;
+}
+.win-line { display: flex; align-items: center; gap: 8rpx; }
+.win-name { flex: none; width: 72rpx; font-size: 24rpx; color: var(--text-secondary); }
+.win-input {
+  width: 104rpx; height: 64rpx; padding: 0 10rpx; box-sizing: border-box;
+  background: var(--bg-card); border-radius: 8rpx;
+  font-size: 26rpx; color: var(--text-primary); text-align: center;
+}
+.win-times { font-size: 24rpx; color: var(--text-tertiary); }
+.win-unit { font-size: 24rpx; color: var(--text-secondary); }
+.win-area { margin-left: auto; font-size: 24rpx; color: var(--text-primary); min-width: 88rpx; text-align: right; }
+.win-del {
+  flex: none; width: 88rpx; height: 88rpx;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26rpx; color: var(--text-tertiary);
+}
+.win-add {
+  display: flex; align-items: center; min-height: 76rpx;
+  align-self: flex-start; padding: 0 24rpx;
+  font-size: 24rpx; color: var(--accent-color);
+  border: 1rpx dashed var(--accent-border); border-radius: 8rpx;
+}
+.win-legacy { display: flex; align-items: center; gap: 10rpx; }
+.win-legacy-k { font-size: 24rpx; color: var(--text-secondary); }
+.win-tip { font-size: 24rpx; color: var(--text-tertiary); }
+.rep-seg { display: flex; margin-left: auto; border: 1rpx solid var(--border-color); border-radius: 8rpx; overflow: hidden; }
+.rep-seg-i {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24rpx; padding: 0 22rpx; min-height: 76rpx; box-sizing: border-box;
+  color: var(--text-secondary); background: var(--bg-card);
+}
+.rep-seg-i.on { background: var(--accent-color); color: var(--on-accent); }
+.rep-hint { margin-top: 10rpx; font-size: 24rpx; color: var(--text-tertiary); }
+
+/* 设备：名称与甲供/含报价一行，数量×单价与估算金额一行 */
+.dev-list { margin-top: 12rpx; display: flex; flex-direction: column; gap: 12rpx; }
+.dev-line {
+  padding: 10rpx 12rpx; background: var(--bg-section); border-radius: 10rpx;
+  display: flex; flex-direction: column; gap: 8rpx;
+}
+.dev-head { display: flex; align-items: center; gap: 12rpx; }
+.dev-name { font-size: 24rpx; color: var(--text-body); }
+.dev-inputs { display: flex; align-items: center; gap: 8rpx; flex-wrap: wrap; }
+.dev-qty, .dev-price {
+  width: 140rpx; height: 68rpx; padding: 0 16rpx; box-sizing: border-box;
+  background: var(--bg-card); border-radius: 8rpx;
+  font-size: 26rpx; color: var(--text-primary); text-align: center;
+}
+.dev-x { font-size: 24rpx; color: var(--text-tertiary); }
+.dev-amt { margin-left: auto; font-size: 24rpx; color: var(--text-primary); }
+
+.note-row { display: flex; gap: 12rpx; align-items: center; }
+.note-input { flex: 1; }
+
+/* 间距必须 ≥ 热区外扩的 2 倍，否则右边照片的删除热区会盖住左边照片，
+   师傅点左边照片右边缘时删掉的是右边那张。 */
+.photos { display: flex; flex-wrap: wrap; gap: 30rpx; }
+.photo { position: relative; width: 120rpx; height: 120rpx; }
+.photo-img { width: 120rpx; height: 120rpx; border-radius: 14rpx; }
+.photo-del {
+  position: absolute; top: -10rpx; right: -10rpx; width: 36rpx; height: 36rpx;
+  line-height: 36rpx; text-align: center; background: var(--accent-color); color: var(--on-accent);
+  border-radius: 50%; font-size: 24rpx;
+}
+/* 视觉仍是 36rpx 小圆点，用透明伪元素把热区撑到 64rpx。
+   删除是破坏操作，原先 18pt 的热区在工地上极易点空或误触相邻照片。
+   外扩量必须小于 .photos 间距的一半（30rpx / 2），否则会越过间隔盖到邻图上。 */
+.photo-del::after {
+  content: '';
+  position: absolute;
+  left: -14rpx; top: -14rpx; right: -14rpx; bottom: -14rpx;
+}
+.photo-add {
+  width: 140rpx; height: 120rpx; border: 2rpx dashed var(--border-color); border-radius: 14rpx;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 24rpx; color: var(--text-secondary); gap: 6rpx;
+}
+.pa-ic { width: 34rpx; height: 34rpx; }
+
+.add-btn {
+  background: var(--bg-card); border: 2rpx dashed var(--border-color); color: var(--text-tertiary);
+  border-radius: 16rpx; padding: 24rpx 0; text-align: center;
+  font-size: 28rpx; margin: 20rpx 0;
+}
+.preset-btn {
+  background: var(--accent-light); color: var(--accent-color);
+  border-radius: 16rpx; padding: 20rpx 0; text-align: center;
+  font-size: 26rpx; margin-bottom: 20rpx;
+  border: 2rpx solid var(--accent-border);
+}
+
+.summary { text-align: center; padding: 32rpx 28rpx; }
+.sum-t { font-size: 28rpx; font-weight: 600; margin-bottom: 24rpx; }
+.sum-row { display: flex; justify-content: space-around; }
+.sum-i { flex: 1; position: relative; }
+.sum-i + .sum-i::before {
+  content: '';
+  position: absolute; left: 0; top: 10%;
+  width: 1rpx; height: 80%;
+  background: var(--bg-section);
+}
+.sum-i .num { font-size: 48rpx; font-weight: 700; color: var(--accent-color); }
+.sum-i .lbl { font-size: 24rpx; color: var(--text-secondary); margin-top: 4rpx; }
+.sum-note { font-size: 24rpx; color: var(--warn-text); margin-top: 18rpx; }
+.sum-hint { font-size: 24rpx; color: var(--text-tertiary); margin-top: 14rpx; line-height: 1.5; }
+.sum-save { font-size: 24rpx; color: var(--text-tertiary); margin-top: 14rpx; }
+
+/* 分享文案弹窗 */
+.post-mask {
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex; align-items: flex-end;
+  z-index: 200;
+}
+.post-sheet {
+  width: 100%;
+  background: var(--bg-card);
+  border-radius: 24rpx 24rpx 0 0;
+  padding: 28rpx 28rpx calc(24rpx + env(safe-area-inset-bottom));
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+.post-head { display: flex; justify-content: space-between; align-items: center; }
+.post-title { font-size: 30rpx; font-weight: 600; color: var(--text-primary); }
+/* 弹窗唯一关闭方式，原先 40rpx 见方（SE 上约 17pt） */
+.post-close {
+  font-size: 40rpx; color: var(--text-secondary); padding: 0 8rpx;
+  min-width: 76rpx; min-height: 76rpx;
+  display: flex; align-items: center; justify-content: center;
+}
+.post-privacy {
+  display: flex; align-items: flex-start; gap: 12rpx;
+  background: var(--bg-hover); border-radius: 14rpx;
+  padding: 16rpx 18rpx; margin-top: 20rpx;
+}
+.post-privacy-text { flex: 1; }
+.pp-title { font-size: 24rpx; color: var(--text-primary); font-weight: 600; }
+.pp-desc { font-size: 24rpx; color: var(--text-secondary); margin-top: 4rpx; line-height: 1.5; }
+.post-tabs { display: flex; gap: 12rpx; margin: 20rpx 0 12rpx; }
+.post-tab {
+  flex: 1; text-align: center; font-size: 24rpx; color: var(--text-body);
+  background: var(--bg-input); border-radius: 12rpx; padding: 14rpx 0;
+  min-height: 76rpx; display: flex; align-items: center; justify-content: center;
+}
+.post-tab.on { background: var(--accent-light); color: var(--accent-color); font-weight: 600; }
+.post-textarea {
+  width: 100%; box-sizing: border-box;
+  height: 360rpx;
+  background: var(--bg-input); border-radius: 14rpx;
+  padding: 18rpx 20rpx; font-size: 24rpx; line-height: 1.6; color: var(--text-primary);
+}
+.post-tip { font-size: 24rpx; color: var(--text-secondary); margin-top: 10rpx; }
+.post-actions { display: flex; gap: 16rpx; margin-top: 20rpx; }
+.post-btn {
+  flex: 1; text-align: center; border-radius: 16rpx;
+  padding: 22rpx 0; font-size: 28rpx; font-weight: 600;
+}
+.post-btn.ghost { background: var(--bg-section); color: var(--text-body); }
+.post-btn.primary { background: var(--accent-color); color: var(--on-accent); }

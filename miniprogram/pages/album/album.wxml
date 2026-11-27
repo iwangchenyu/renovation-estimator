@@ -1,0 +1,81 @@
+<page-meta page-style="{{themeStyle}}" />
+<view class="page">
+  <view class="page-title">项目相册</view>
+  <view class="page-desc">量房与施工照片按工地汇总，标题取小区名。点照片放大，长按可单独存到手机。</view>
+
+  <view class="notice" wx:if="{{isOwner}}">这里只显示师傅分享给你的工地照片。</view>
+  <view class="notice" wx:if="{{useLocal}}">当前网络不可用，显示的是本机留存的照片副本。</view>
+
+  <view class="search" wx:if="{{!pid}}">
+    <input class="search-input" value="{{keyword}}" placeholder="搜小区名或客户名" placeholder-class="search-ph"
+      confirm-type="search" bindinput="onKeyword" aria-label="搜索小区名或客户名" />
+    <view class="search-clear" wx:if="{{keyword}}" catchtap="clearKeyword" hover-class="search-clear-hover"
+      aria-role="button" aria-label="清空搜索">×</view>
+  </view>
+
+  <view class="kinds">
+    <view class="kind {{kind === 'all' ? 'on' : ''}}" bindtap="setKind" data-k="all"
+      hover-class="btn-hover" hover-start-time="20" hover-stay-time="80"
+      aria-role="button" aria-label="显示全部照片">全部 {{counts.all}}</view>
+    <view class="kind {{kind === 'measure' ? 'on' : ''}}" bindtap="setKind" data-k="measure"
+      hover-class="btn-hover" hover-start-time="20" hover-stay-time="80"
+      aria-role="button" aria-label="只看量房照片">量房 {{counts.measure}}</view>
+    <view class="kind {{kind === 'construction' ? 'on' : ''}}" bindtap="setKind" data-k="construction"
+      hover-class="btn-hover" hover-start-time="20" hover-stay-time="80"
+      aria-role="button" aria-label="只看施工照片">施工 {{counts.construction}}</view>
+  </view>
+
+  <view class="empty" wx:if="{{groups.length === 0}}">
+    <image class="empty-ic" src="/assets/ic-album.png" mode="aspectFit" />
+    <view class="empty-text">{{keyword ? '没有匹配的工地' : '还没有照片'}}</view>
+    <view class="empty-hint" wx:if="{{keyword}}">换个小区名或客户名试试</view>
+    <view class="empty-hint" wx:elif="{{isOwner}}">师傅分享工地后，照片会出现在这里</view>
+    <view class="empty-hint" wx:else>在量房页或工地进度页拍照后，照片会自动汇总到这里</view>
+    <view class="empty-btn" wx:if="{{!isOwner && !keyword}}" bindtap="goMeasure"
+      hover-class="btn-hover" hover-start-time="20" hover-stay-time="80"
+      aria-role="button" aria-label="去现场量房拍照">去量房拍照</view>
+  </view>
+
+  <view class="group" wx:for="{{groups}}" wx:for-index="gi" wx:key="pid">
+    <view class="g-head">
+      <view class="g-titles" bindtap="goSite" data-pid="{{item.pid}}" hover-class="btn-hover"
+        hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="打开{{item.place}}的工地档案">
+        <view class="g-place">{{item.place}}</view>
+        <view class="g-sub" wx:if="{{item.sub}}">{{item.sub}}</view>
+      </view>
+      <view class="g-count">{{item.count}}张</view>
+    </view>
+    <view class="g-time" wx:if="{{item.latestText}}">最近拍摄 {{item.latestText}}</view>
+
+    <view class="g-photos">
+      <view class="ph" wx:for="{{item.photos}}" wx:for-item="ph" wx:for-index="pi" wx:key="i">
+        <image class="ph-img" wx:if="{{ph.src}}" src="{{ph.src}}" mode="aspectFill" lazy-load
+          binderror="onImgError" bindtap="preview" bindlongpress="saveOne"
+          data-g="{{gi}}" data-i="{{ph.i}}" />
+        <view class="ph-img ph-gone" wx:else>已失效</view>
+        <view class="ph-tag">{{ph.kindText}}</view>
+        <view class="ph-label">{{ph.label}}</view>
+      </view>
+    </view>
+
+    <view class="g-more" wx:if="{{item.more > 0}}" bindtap="toggleOpen" data-pid="{{item.pid}}"
+      hover-class="btn-hover" hover-start-time="20" hover-stay-time="80"
+      aria-role="button" aria-label="展开其余{{item.more}}张照片">展开其余 {{item.more}} 张 ›</view>
+    <view class="g-more" wx:elif="{{item.expanded}}" bindtap="toggleOpen" data-pid="{{item.pid}}"
+      hover-class="btn-hover" hover-start-time="20" hover-stay-time="80"
+      aria-role="button" aria-label="收起照片">收起 ›</view>
+
+    <view class="g-acts">
+      <view class="g-act primary" bindtap="saveGroup" data-g="{{gi}}"
+        hover-class="btn-hover" hover-start-time="20" hover-stay-time="80"
+        aria-role="button" aria-label="把{{item.place}}的{{item.count}}张照片存到手机相册">存到手机</view>
+      <view class="g-act" bindtap="exportGroup" data-g="{{gi}}"
+        hover-class="btn-hover" hover-start-time="20" hover-stay-time="80"
+        aria-role="button" aria-label="按小区命名打包发送{{item.place}}的照片">按小区命名发送</view>
+    </view>
+  </view>
+
+  <view class="foot-note" wx:if="{{groups.length}}">
+    系统相册不能建文件夹：存到手机后靠照片上的小区名水印辨认（在「水印设置」里打开「小区名称」）。要拿到按小区命名的文件，用「按小区命名发送」，一次最多 {{zipLimit}} 张。
+  </view>
+</view>

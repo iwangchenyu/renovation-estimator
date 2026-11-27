@@ -1,0 +1,370 @@
+page {
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 28rpx;
+
+  /* 默认值 = 奶油原木：页面 onLoad 前先按这套渲染，避免红/灰闪一下。
+     实际主题由 utils/theme.js 通过 page-meta 的 page-style 覆盖。 */
+  --bg-primary: #F6F1E9;
+  --bg-card: #FFFCF7;
+  --bg-input: #EDE6DA;
+  --bg-hover: #FBF7F0;
+  --bg-section: #F1EADE;
+  --text-primary: #2C2620;
+  --text-body: #6B5F54;
+  --text-secondary: #6F6457;
+  --text-tertiary: #6F6963;
+  --border-color: #E6DCCE;
+  --shadow-color: rgba(110, 80, 50, 0.06);
+  --shadow-bar: rgba(90, 60, 35, 0.10);
+  --accent-color: #A9744F;
+  --accent-bright: #BD875C;
+  --accent-dark: #8A5A3B;
+  --accent-light: #F4E8D9;
+  --accent-text: #8A5A3B;
+  --accent-border: #DDC6AE;
+  --accent-cloud: rgba(169, 116, 79, 0.85);
+  --accent-shadow-weak: rgba(169, 116, 79, 0.18);
+  --accent-shadow: rgba(169, 116, 79, 0.28);
+  --accent-shadow-strong: rgba(169, 116, 79, 0.38);
+  --on-accent: #FFFDF8;
+  --on-accent-soft: rgba(255, 253, 248, 0.86);
+  --danger-color: #B4453A;
+  --success-color: #3D7955;
+  --success-bg: #EAF3ED;
+  --warn-text: #986417;
+  --warn-strong: #C9852A;
+  --warn-bg: #FBF3E2;
+  --warn-border: #EAD8B4;
+  --info-text: #2F6FA8;
+  --info-bg: #EAF1F7;
+  /* 线性图标底板：深色下必须保持浅底，否则灰线/红线落在深色块上看不清 */
+  --icon-tile: #F2E8D9;
+  /* 叠层/开关/进度条：压在深色底上的前景。主题切换时跟着走。 */
+  --on-scrim: #FFFFFF;
+  --on-scrim-accent: #FF8A7A;
+  --slider-thumb: #FFFFFF;
+  --warn-fill-a: #F0A500;
+  --warn-fill-b: #E07B00;
+  /* 水印预览的颜色：这是导出成品的样子，不跟界面主题变。集中定义在这段，
+     改一处全站同步；页面只引用 var(--wm-*)，不写死颜色。 */
+  --wm-stage: #1B1D21;
+  --wm-stage-2: #111316;
+  --wm-stage-3: #0B0D10;
+  --wm-on-stage: #FFFFFF;
+  --wm-chip: rgba(255, 255, 255, 0.9);
+  --wm-on-chip: #1F2328;
+  --wm-mark: #C0392B;
+  --wm-on-mark: #FFFFFF;
+  --font-display: "Songti SC", "STSong", "Noto Serif SC", serif;
+  --radius-card: 28rpx;
+  --radius-btn: 20rpx;
+
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+/* 深色模式兜底：跟随后台主题时，page-style 还没下发也不会闪成浅色。
+   显式选浅色主题时，page-meta 的内联变量优先级更高。 */
+@media (prefers-color-scheme: dark) {
+  page {
+    --bg-primary: #16171A;
+    --bg-card: #202225;
+    --bg-input: #2A2D31;
+    --bg-hover: #26292D;
+    --bg-section: #1C1E21;
+    --text-primary: #F1F2F3;
+    --text-body: #B6BBC0;
+    --text-secondary: #9AA0A6;
+    --text-tertiary: #8F9499;
+    --border-color: #34383D;
+    --shadow-color: rgba(0, 0, 0, 0.40);
+    --shadow-bar: rgba(0, 0, 0, 0.50);
+    --accent-color: #C9A227;
+    --accent-bright: #D8B63F;
+    --accent-dark: #A5831C;
+    --accent-light: #3A3320;
+    --accent-text: #C9A227;
+    --accent-border: #5D4E28;
+    --accent-cloud: rgba(201, 162, 39, 0.85);
+    --accent-shadow-weak: rgba(0, 0, 0, 0.35);
+    --accent-shadow: rgba(0, 0, 0, 0.45);
+    --accent-shadow-strong: rgba(0, 0, 0, 0.55);
+    --on-accent: #17181A;
+    --on-accent-soft: rgba(23, 24, 26, 0.78);
+    --danger-color: #E1695F;
+    --success-color: #5FAE7C;
+    --success-bg: #1E2B22;
+    --warn-text: #E0AC5A;
+    --warn-strong: #E8B45E;
+    --warn-bg: #2E2618;
+    --warn-border: #4A3B22;
+    --info-text: #6FA8E8;
+    --info-bg: #1B2633;
+    --icon-tile: #F0EBE0;
+    --on-scrim: #FFFFFF;
+    --on-scrim-accent: #FF9C8E;
+    --slider-thumb: #F1F2F3;
+    --warn-fill-a: #E8B45E;
+    --warn-fill-b: #C9852A;
+    --font-display: inherit;
+    --radius-card: 16rpx;
+    --radius-btn: 12rpx;
+
+    background: var(--bg-primary);
+    color: var(--text-primary);
+  }
+}
+
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  padding: 32rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 20rpx var(--shadow-color);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-color), var(--accent-dark));
+  color: var(--on-accent);
+  border-radius: var(--radius-btn);
+  padding: 28rpx 0;
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: 600;
+  box-shadow: 0 8rpx 24rpx var(--accent-shadow);
+  transition: all 0.2s;
+}
+.btn-primary:active { transform: scale(0.98); box-shadow: 0 4rpx 12rpx var(--accent-shadow-weak); }
+
+.btn-ghost {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border-radius: var(--radius-btn);
+  padding: 26rpx 0;
+  text-align: center;
+  font-size: 28rpx;
+  border: 1rpx solid var(--border-color);
+  transition: all 0.2s;
+}
+.btn-ghost:active { background: var(--border-color); }
+
+/* 按压反馈：webview 下 view 的 :active 不稳定，底部按钮统一再挂 hover-class */
+.btn-primary.btn-hover { transform: scale(0.98); box-shadow: 0 4rpx 12rpx var(--accent-shadow-weak); }
+.btn-ghost.btn-hover { background: var(--border-color); }
+
+/* 「项目不存在」兜底页（common/project-not-found.wxml）专用，四个项目页共用这一套规格。 */
+.nf-card { margin-top: 40rpx; }
+.nf-text { font-size: 26rpx; line-height: 1.6; color: var(--text-secondary); }
+.nf-btn { margin-top: 32rpx; }
+.nf-fresh {
+  margin-top: 20rpx;
+  padding: 30rpx 0;
+  text-align: center;
+  font-size: 26rpx;
+  color: var(--accent-color);
+  border-radius: var(--radius-btn);
+}
+.nf-fresh.btn-hover { background: var(--bg-hover); }
+
+/* 工具页底部操作栏：量房 / 报价 / 材料共用同一套规格。
+   主按钮 88rpx 高，次入口 100rpx 宽、整块 88rpx 高，保证触控热区一致。 */
+.action-bar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  background: var(--bg-card);
+  display: flex;
+  align-items: center;
+  padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom));
+  box-shadow: 0 -6rpx 24rpx var(--shadow-bar);
+  gap: 12rpx;
+  z-index: 100;
+}
+.ab-primary {
+  flex: 1;
+  min-height: 88rpx;
+  /* 320pt 窄屏下 88rpx 只有 37.5px，低于 44px 触控热区，兜回 44px */
+  min-height: max(88rpx, 44px);
+  padding: 0 24rpx;
+  background: linear-gradient(135deg, var(--accent-color), var(--accent-dark));
+  color: var(--on-accent);
+  border-radius: var(--radius-btn);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  box-shadow: 0 6rpx 16rpx var(--accent-shadow-strong);
+  transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+}
+.ab-primary:active { transform: scale(0.98); }
+.ab-primary text { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 量房底栏只有三个入口：等分槽位，避免主按钮缩在左边、右侧空出一大片 */
+.action-bar--even > .ab-primary,
+.action-bar--even > .ab-icon {
+  flex: 0 0 auto;
+  width: calc((100% - 24rpx) / 3);
+  min-width: 0;
+  box-sizing: border-box;
+}
+.ab-arrow { font-size: 34rpx; }
+.ab-icon {
+  width: 100rpx;
+  min-height: 88rpx;
+  min-height: max(88rpx, 44px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+  /* 320pt 下 24rpx 只有 10.2px，按 375 基准兜到 12px */
+  font-size: max(24rpx, 12px);
+  color: var(--text-body);
+  border-radius: 14rpx;
+  transition: background-color 0.15s;
+}
+/* 按压反馈：view 不透传 :active，统一走 hover-class，开发者工具与真机一致 */
+.ab-primary.ab-hover {
+  transform: scale(0.98);
+  opacity: 0.9;
+  box-shadow: 0 3rpx 10rpx var(--accent-shadow-weak);
+}
+.ab-icon.ab-hover { background: var(--bg-input); }
+
+.chip {
+  display: inline-block;
+  padding: 14rpx 26rpx;
+  border-radius: 16rpx;
+  background: var(--bg-input);
+  margin: 0 12rpx 12rpx 0;
+  font-size: 26rpx;
+  color: var(--text-secondary);
+  transition: all 0.2s;
+}
+.chip.on {
+  background: linear-gradient(135deg, var(--accent-color), var(--accent-bright));
+  color: var(--on-accent);
+  box-shadow: 0 4rpx 12rpx var(--accent-shadow);
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: 42rpx;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.page-desc {
+  font-size: 24rpx;
+  color: var(--text-secondary);
+  margin: 10rpx 0 28rpx;
+  line-height: 1.5;
+}
+
+.label {
+  font-size: 24rpx;
+  color: var(--text-tertiary);
+  margin-bottom: 12rpx;
+}
+.label.mt { margin-top: 24rpx; }
+
+input, .input {
+  background: var(--bg-input);
+  border-radius: 14rpx;
+  padding: 18rpx 20rpx;
+  font-size: 28rpx;
+  color: var(--text-primary);
+}
+
+/* 结果页「返回修改参数」：全局通用，热区按 76rpx 撑开便于工地现场点击 */
+.back-edit {
+  display: inline-flex;
+  align-items: center;
+  min-height: 76rpx;
+  padding: 0 28rpx 0 12rpx;
+  margin: 0 0 8rpx -12rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  color: var(--accent-color);
+}
+
+/* 骨架屏动画：加载中占位，提升感知性能 */
+@keyframes skeleton-loading {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-section) 25%, var(--border-color) 37%, var(--bg-section) 63%);
+  background-size: 400% 100%;
+  animation: skeleton-loading 1.4s ease infinite;
+  border-radius: 8rpx;
+}
+
+.skeleton-text {
+  height: 28rpx;
+  margin-bottom: 16rpx;
+}
+
+.skeleton-title {
+  height: 36rpx;
+  width: 60%;
+  margin-bottom: 20rpx;
+}
+
+.skeleton-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+}
+
+.skeleton-card {
+  height: 200rpx;
+  border-radius: var(--radius-card);
+  margin-bottom: 20rpx;
+}
+
+
+/* 拍后水印确认条：量房与施工共用，浮在底栏之上 */
+.photo-confirm {
+  position: fixed; left: 24rpx; right: 24rpx;
+  bottom: calc(24rpx + env(safe-area-inset-bottom));
+  z-index: 120; padding: 18rpx 20rpx; border-radius: 20rpx;
+  background: var(--bg-card); box-shadow: 0 10rpx 32rpx var(--shadow-bar);
+}
+.photo-confirm.above-bar { bottom: calc(136rpx + env(safe-area-inset-bottom)); }
+.pc-head { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
+.pc-status {
+  display: flex; align-items: center; gap: 10rpx;
+  font-size: 24rpx; font-weight: 600; color: var(--text-primary);
+}
+.pc-dot { width: 12rpx; height: 12rpx; border-radius: 50%; background: #2f9e63; }
+.pc-link {
+  display: inline-flex; align-items: center;
+  min-height: max(88rpx, 44px);
+  padding: 4rpx 0 4rpx 16rpx;
+  font-size: 24rpx; font-weight: 600; color: var(--accent-color);
+}
+.pc-row { display: flex; align-items: center; gap: 12rpx; margin-top: 14rpx; }
+.pc-chip {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  min-height: max(88rpx, 44px); box-sizing: border-box;
+  padding: 12rpx 16rpx; border-radius: 999rpx; text-align: center;
+  font-size: 24rpx; color: var(--text-body); background: var(--bg-input);
+  border: 2rpx solid transparent;
+}
+.pc-chip.on {
+  background: var(--accent-light); border-color: var(--accent-color);
+  color: var(--accent-color); font-weight: 600;
+}
+/* 存到手机是动作不是样式，实心填充跟三个样式胶囊区分开 */
+.pc-chip.save {
+  flex: 0 0 auto; padding: 12rpx 22rpx;
+  background: var(--accent-color); color: #ffffff; font-weight: 600;
+}
+.pc-chip.save:active { opacity: 0.85; }
+.pc-close {
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  width: max(88rpx, 44px); height: max(88rpx, 44px);
+  border-radius: 50%; text-align: center;
+  background: var(--bg-input); color: var(--text-tertiary); font-size: 26rpx;
+}

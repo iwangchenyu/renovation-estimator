@@ -1,0 +1,110 @@
+.page { padding: 24rpx 24rpx calc(60rpx + env(safe-area-inset-bottom)); background: var(--bg-primary); min-height: 100vh; }
+.page-title { font-size: 40rpx; font-weight: 700; color: var(--text-primary); }
+.page-desc { font-size: 24rpx; color: var(--text-secondary); margin: 8rpx 0 24rpx; line-height: 1.5; }
+
+/* 搜索与排序 */
+.tools { margin-bottom: 16rpx; }
+.search-box {
+  display: flex; align-items: center;
+  background: var(--bg-card); border-radius: 16rpx;
+  padding: 0 20rpx; min-height: 88rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04);
+}
+.search-input { flex: 1; font-size: 26rpx; color: var(--text-primary); }
+.search-clear {
+  width: 64rpx; min-height: 88rpx;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34rpx; color: var(--text-tertiary);
+}
+.sort-row { display: flex; gap: 12rpx; margin-top: 12rpx; }
+.sort-chip {
+  flex: 1; min-height: 72rpx;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24rpx; color: var(--text-secondary);
+  background: var(--bg-card); border-radius: 12rpx;
+}
+.sort-chip.on { background: var(--accent-light); color: var(--accent-color); font-weight: 600; }
+
+.empty { text-align: center; padding: 120rpx 0; }
+.empty-ic-img {
+  width: 128rpx; height: 128rpx; padding: 32rpx; box-sizing: border-box;
+  margin: 0 auto 24rpx; border-radius: 32rpx;
+  background: var(--icon-tile);
+}
+.empty-text { font-size: 28rpx; color: var(--text-body); margin-top: 20rpx; font-weight: 600; }
+.empty-hint { font-size: 24rpx; color: var(--text-secondary); margin-top: 8rpx; }
+.empty-btn {
+  display: inline-block;
+  margin-top: 28rpx;
+  background: linear-gradient(135deg, var(--accent-color), var(--accent-dark));
+  color: var(--on-accent); font-size: 26rpx; font-weight: 600;
+  padding: 16rpx 48rpx; border-radius: 40rpx;
+  box-shadow: 0 6rpx 16rpx var(--accent-shadow);
+}
+.empty-btn-hover { transform: scale(0.97); opacity: 0.9; }
+
+.rec-card {
+  background: var(--bg-card); border-radius: 20rpx; padding: 28rpx 24rpx;
+  margin-bottom: 16rpx; box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04);
+}
+.rec-head { display: flex; justify-content: space-between; align-items: center; }
+.rec-name { font-size: 30rpx; font-weight: 600; color: var(--text-primary); }
+.rec-right { display: flex; align-items: center; gap: 8rpx; }
+.rec-area { font-size: 28rpx; font-weight: 700; color: var(--accent-color); }
+/* 整卡可点进项目详情，补一个「›」让进入动作可预期 */
+.rec-arrow { font-size: 34rpx; color: var(--text-tertiary); line-height: 1; }
+.rec-addr { font-size: 24rpx; color: var(--text-body); margin-top: 8rpx; }
+.rec-meta { font-size: 24rpx; color: var(--text-secondary); margin-top: 8rpx; }
+/* 删除收进「更多」，卡片上只留一个 76rpx 的菜单入口 */
+.rec-more {
+  min-width: 76rpx; min-height: 76rpx;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34rpx; color: var(--text-tertiary); line-height: 1;
+}
+
+/* 报价金额 + 一键拨号。号码是可直接动作的信息，热区给到 88rpx（约 44pt），
+   不用点进项目详情才能打电话。catchtap 不与整卡的 openProject 冲突。 */
+.rec-line { display: flex; align-items: center; gap: 16rpx; }
+.rec-quote { font-size: 24rpx; color: var(--text-body); }
+.rec-tel {
+  display: flex; align-items: center; gap: 6rpx;
+  margin-left: auto; min-height: 88rpx; padding: 0 8rpx;
+}
+.rec-tel-hover { opacity: 0.6; }
+.rec-tel-ic { width: 26rpx; height: 26rpx; opacity: 0.7; }
+.rec-tel-no { font-size: 24rpx; color: var(--accent-color); }
+
+/* 进度徽标 */
+.rec-progress {
+  display: flex; align-items: center;
+  margin-top: 16rpx; padding-top: 16rpx;
+  border-top: 1rpx solid var(--bg-section);
+}
+.rp-item {
+  font-size: 24rpx; color: var(--text-tertiary);
+  padding: 6rpx 14rpx; border-radius: 10rpx;
+  background: var(--bg-section);
+}
+.rp-item.done {
+  background: var(--accent-light); color: var(--accent-color); font-weight: 600;
+}
+.rp-arrow { width: 22rpx; height: 22rpx; margin: 0 8rpx; flex-shrink: 0; }
+
+/* 删除撤销条 */
+.undo-bar {
+  position: fixed; left: 24rpx; right: 24rpx;
+  bottom: calc(24rpx + env(safe-area-inset-bottom));
+  background: rgba(30, 30, 30, 0.94);
+  border-radius: 16rpx;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20rpx 24rpx;
+  z-index: 150;
+  box-shadow: 0 8rpx 24rpx rgba(0,0,0,0.2);
+}
+.undo-text { font-size: 24rpx; color: var(--on-scrim); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 撤销窗口内点不中就永远删了，热区必须够大 */
+.undo-btn {
+  font-size: 26rpx; font-weight: 600; color: var(--on-scrim-accent);
+  padding: 20rpx 32rpx; margin-left: 16rpx;
+  min-height: 72rpx; display: flex; align-items: center;
+}

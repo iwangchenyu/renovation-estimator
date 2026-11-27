@@ -1,0 +1,424 @@
+<page-meta page-style="{{themeStyle}}" />
+<view class="page {{dirtyCount ? 'has-savebar' : ''}}">
+  <view class="head-card">
+    <view class="head-t">报价口径</view>
+    <view class="head-sub">价格版本 v{{pv}} · 以中档为基准 1.00</view>
+    <view class="head-sub">版本是价目表的编号：改这里的价不动已归档报价，之后的新报价才按新价算。</view>
+  </view>
+
+  <!-- 三种生效范围各占一行、各配自己的颜色：原先三种挤在一句话里，师傅分不清哪种会改到线上价 -->
+  <view class="scope-tip">
+    <view class="lg-row">
+      <text class="scope scope-cloud">影响线上报价</text>
+      <text class="lg-t">改这里会影响之后生成的客户报价</text>
+    </view>
+    <view class="lg-row">
+      <text class="scope scope-company">公司内生效</text>
+      <text class="lg-t">随公司下发，同事和换手机都同步</text>
+    </view>
+    <view class="lg-row">
+      <text class="scope scope-local">只在本机生效</text>
+      <text class="lg-t">没开云同步时只影响这台手机</text>
+    </view>
+  </view>
+
+  <!-- 公司单价配置读取结果：失败与「你没权限」分开说，失败给重试入口 -->
+  <view class="state-bar" wx:if="{{unitNotice}}">
+    <text class="sn-t {{unitState === 'error' ? 'sn-err' : ''}}">{{unitNotice}}</text>
+    <text class="sn-a" wx:if="{{unitRetry}}" bindtap="loadCompanySettings" hover-class="sn-a-hover" hover-stay-time="80" aria-role="button" aria-label="重新读取公司单价配置">重新读取</text>
+  </view>
+
+  <!-- 本机改动与云端的差额：pull() 会替用户把单价补传成全公司值，悄悄传上去没人知道 -->
+  <view class="state-bar" wx:if="{{cloudNotice}}">
+    <text class="sn-t">{{cloudNotice}}</text>
+    <text class="sn-a" wx:if="{{cloudRetry}}" bindtap="retryCloud" hover-class="sn-a-hover" hover-stay-time="80" aria-role="button" aria-label="重试上传本机公司配置">重试</text>
+  </view>
+
+  <view class="card">
+    <view class="card-head {{coefDirty ? 'is-dirty' : ''}} {{cloudError ? 'is-err' : ''}}" id="c-coef" bindtap="toggleCard" data-k="coef" hover-class="card-head-hover" hover-stay-time="80" aria-role="button" aria-label="{{openCards.coef ? '收起计算系数' : '展开计算系数'}}">
+      <view class="ch-left">
+        <view class="ch-title-row">
+          <text class="card-title">计算系数</text>
+          <text class="st st-err" wx:if="{{cloudError}}">云端读取失败</text>
+          <text class="st st-dirty" wx:elif="{{coefDirty}}">未保存</text>
+          <text class="scope scope-lock" wx:if="{{!isAdmin}}">只读</text>
+        </view>
+        <view class="card-sum" wx:if="{{!openCards.coef}}">{{coefSum}}</view>
+      </view>
+      <view class="ch-right">
+        <text class="scope scope-cloud" wx:if="{{syncBound}}">影响线上报价</text>
+        <text class="scope scope-local" wx:else>未开启云同步</text>
+        <text class="card-src">{{source}}</text>
+        <text class="kh-arrow">{{openCards.coef ? '收起 ›' : '展开 ›'}}</text>
+      </view>
+    </view>
+    <block wx:if="{{openCards.coef}}">
+      <view class="row" wx:for="{{rows}}" wx:key="label">
+        <view class="row-k">{{item.label}}</view>
+        <input
+          wx:if="{{isAdmin}}"
+          class="row-input"
+          type="digit"
+          value="{{item.val}}"
+          data-i="{{index}}"
+          bindinput="onInput"
+          aria-label="{{item.label}}" />
+        <view wx:else class="row-v">{{item.val}}</view>
+      </view>
+      <view class="btn-ghost" wx:if="{{isAdmin}}" bindtap="resetCoef" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="恢复默认系数">恢复默认系数</view>
+      <!-- 云端读取与权限说明从原来那张独立卡片并到这里：另开一张卡只会和这张抢名字 -->
+      <view class="state-bar inner" wx:if="{{!syncBound}}">
+        <text class="sn-t">还没开启云同步，这里改的只影响这台手机；开启后系数存到云端，换手机也按同一套价报价。</text>
+        <text class="sn-a" bindtap="goSync" hover-class="sn-a-hover" hover-stay-time="80" aria-role="button" aria-label="去开启云同步">去开启云同步</text>
+      </view>
+      <view class="state-bar inner" wx:if="{{syncBound && cloudError}}">
+        <text class="sn-t sn-err">{{cloudText}}</text>
+        <text class="sn-a" bindtap="loadCloud" hover-class="sn-a-hover" hover-stay-time="80" aria-role="button" aria-label="重新读取云端配置">重新读取</text>
+      </view>
+      <view class="tip" wx:if="{{syncBound && !isAdmin}}">这个账号只能查看云端已存的系数，改价要找管理员开通；本机单价照常可改。</view>
+      <view class="tip">全包 = 半包 × 全包系数；旧房上浮、管理费、档次依次叠乘。只影响之后的新报价，已归档报价仍保留当时版本号。</view>
+    </block>
+  </view>
+
+  <view class="card">
+    <view class="card-head {{keepDirty ? 'is-dirty' : ''}} {{isAdmin && keepError ? 'is-err' : ''}}" id="c-keep" bindtap="toggleCard" data-k="keep" hover-class="card-head-hover" hover-stay-time="80" aria-role="button" aria-label="{{openCards.keep ? '收起默认报价方案' : '展开默认报价方案'}}">
+      <view class="ch-left">
+        <view class="ch-title-row">
+          <text class="card-title">默认报价方案</text>
+          <text class="st st-err" wx:if="{{isAdmin && keepError}}">读取失败</text>
+          <text class="st st-dirty" wx:elif="{{keepDirty}}">未保存</text>
+          <text class="st st-load" wx:elif="{{isAdmin && openCards.keep && !keepLoaded}}">读取中</text>
+        </view>
+        <view class="card-sum" wx:if="{{!openCards.keep}}">{{keepSum}}</view>
+      </view>
+      <view class="ch-right">
+        <text class="scope scope-cloud" wx:if="{{syncBound}}">影响线上报价</text>
+        <text class="scope scope-local" wx:else>未开启云同步</text>
+        <text class="kh-arrow">{{openCards.keep ? '收起 ›' : '展开 ›'}}</text>
+      </view>
+    </view>
+    <block wx:if="{{openCards.keep}}">
+      <view class="tip" wx:if="{{!isAdmin}}">默认报价方案由公司管理员维护，这个身份只能查看单价，不能改勾选。</view>
+      <!-- 勾选口径：让位规则原先只写在服务端，师傅以为勾了就必然全额计入 -->
+      <view class="keep-help" wx:if="{{isAdmin}}">
+        <view class="kh-head" bindtap="toggleKeepHelp" hover-class="kh-head-hover" hover-stay-time="80" aria-role="button" aria-label="{{keepHelpOpen ? '收起勾选说明' : '展开勾选说明'}}">
+          <text class="kh-q">勾选 / 不勾选是什么意思？</text>
+          <text class="kh-arrow">{{keepHelpOpen ? '收起 ›' : '展开 ›'}}</text>
+        </view>
+        <view class="kh-body" wx:if="{{keepHelpOpen}}">
+          <view class="kh-p">勾选＝这一项进入「整体装修」的默认报价；不勾＝不自动计入，报价页仍可手动加项。</view>
+          <view class="kh-p">数量按量房的面积、周长自动算，单价按价目表（公司单项价优先）。</view>
+          <view class="kh-p">主材（瓷砖、门、木地板、木踢脚线）不在列表里：全包由主材系数统一计提，再勾一次就重复收钱。</view>
+          <view class="kh-p"><text class="kh-tag">拆除让位</text>新房自动不计拆除/铲除；量房或报价页记了拆除清单，就按现场记录算，默认的整间拆除让位。</view>
+          <view class="kh-p"><text class="kh-tag">做法让位</text>同一面墙贴砖与刷漆二选一、地面瓷砖与木地板二选一，按量房选的做法扣减；选「不动」就不计。</view>
+          <view class="kh-p"><text class="kh-tag">美缝让位</text>该空间选了美缝，就不再重复收瓷砖填缝剂。</view>
+          <view class="kh-p">「局部修补刷乳胶漆」只有在量房勾了修补面积时才出量，勾着不等于必然计价。</view>
+          <view class="kh-p">改动只影响之后的新报价，已归档报价不变；把某个空间清空，该空间就不再出现在报价里。</view>
+          <view class="kh-more" bindtap="goHelpKeep" hover-class="kh-more-hover" hover-stay-time="80" aria-role="button" aria-label="去帮助中心看报价说明">还有疑问？去帮助中心 ›</view>
+        </view>
+      </view>
+      <block wx:if="{{isAdmin}}">
+        <view class="keep-rooms">
+          <view wx:for="{{rooms}}" wx:key="id" class="keep-room {{activeRoomId===item.id?'on':''}}" bindtap="setKeepRoom" data-id="{{item.id}}" hover-class="chip-hover" hover-stay-time="80" aria-role="button" aria-label="看{{item.name}}的勾选">
+            {{item.name}}<text class="keep-room-n">{{roomCounts[item.id] || 0}}</text>
+          </view>
+        </view>
+        <block wx:if="{{keepLoaded}}">
+          <view class="keep-cats">
+            <view wx:for="{{catChips}}" wx:key="id" class="keep-cat {{activeCatId===item.id?'on':''}}" bindtap="setKeepCat" data-id="{{item.id}}" hover-class="chip-hover" hover-stay-time="80" aria-role="button" aria-label="筛选{{item.name}}">{{item.name}}</view>
+          </view>
+          <view class="keep-tools">
+            <input class="keep-q" placeholder="搜索项目名" value="{{keepQuery}}" bindinput="onKeepQuery" confirm-type="search" aria-label="搜索项目名" />
+            <text class="keep-act" bindtap="selectVisible" data-v="1" hover-class="sn-a-hover" hover-stay-time="80" aria-role="button" aria-label="{{keepSelLabel}}当前筛选项">{{keepSelLabel}}</text>
+            <text class="keep-act danger" bindtap="selectVisible" data-v="0" hover-class="sn-a-hover" hover-stay-time="80" aria-role="button" aria-label="{{keepClearLabel}}当前筛选项，会取消已勾选的">{{keepClearLabel}}</text>
+          </view>
+          <view class="keep-aux">
+            <text class="keep-act" bindtap="exportPriceSheet" hover-class="sn-a-hover" hover-stay-time="80" aria-role="button" aria-label="导出价目表">导出价目表</text>
+          </view>
+          <block wx:for="{{roomCats}}" wx:key="id" wx:for-item="cat">
+            <view class="keep-cat-t">{{cat.name}}</view>
+            <view wx:for="{{cat.items}}" wx:key="name" class="keep-item" bindtap="toggleKeepItem" data-name="{{item.name}}" hover-class="price-row-hover" hover-stay-time="80" aria-role="button" aria-label="{{item.checked ? '取消' : '勾选'}}{{item.name}}">
+              <view class="keep-box {{item.checked?'on':''}}">{{item.checked ? '✓' : ''}}</view>
+              <view class="keep-body">
+                <view class="keep-name">{{item.name}}</view>
+                <view class="keep-tags" wx:if="{{item.tags.length}}">
+                  <text class="keep-tag" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this">{{tag}}</text>
+                </view>
+                <view class="keep-note" wx:if="{{item.note}}">{{item.note}}</view>
+              </view>
+              <view class="keep-price">{{item.price}} 元/{{item.unit}}</view>
+            </view>
+          </block>
+          <view class="keep-empty" wx:if="{{!roomCats.length}}">没有匹配的项目</view>
+          <view class="btn-primary save" bindtap="saveKeep" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="保存默认方案">{{keepSaving ? '保存中...' : '保存默认方案'}}</view>
+          <view class="tip">勾选的项目会进入「整体装修」报价，单价按价目表计；主材由全包系数统一计提，不在此列。改动只影响之后的新报价。</view>
+        </block>
+        <block wx:else>
+          <view class="state-bar inner">
+            <text class="sn-t {{keepError ? 'sn-err' : ''}}">{{keepError || '正在读取方案项...'}}</text>
+            <text class="sn-a" wx:if="{{keepError}}" bindtap="loadKeep" hover-class="sn-a-hover" hover-stay-time="80" aria-role="button" aria-label="重新读取默认方案">重新读取</text>
+          </view>
+        </block>
+      </block>
+    </block>
+  </view>
+
+  <view class="card">
+    <view class="card-head" id="c-item" bindtap="toggleCard" data-k="item" hover-class="card-head-hover" hover-stay-time="80" aria-role="button" aria-label="{{openCards.item ? '收起公司单项价' : '展开公司单项价'}}">
+      <view class="ch-left">
+        <view class="ch-title-row">
+          <text class="card-title">公司单项价</text>
+          <text class="st st-err" wx:if="{{isAdmin && itemError}}">读取失败</text>
+          <text class="st st-load" wx:elif="{{isAdmin && openCards.item && !itemLoaded}}">读取中</text>
+        </view>
+        <view class="card-sum" wx:if="{{!openCards.item}}">{{itemSum}}</view>
+      </view>
+      <view class="ch-right">
+        <text class="scope scope-company" wx:if="{{companyBound}}">公司内生效</text>
+        <text class="scope scope-local" wx:else>只在本机生效</text>
+        <text class="kh-arrow">{{openCards.item ? '收起 ›' : '展开 ›'}}</text>
+      </view>
+    </view>
+    <block wx:if="{{openCards.item}}">
+      <view class="tip" wx:if="{{!isAdmin}}">单项价由公司管理员维护，这个身份只能改自己的默认方案，不能改公司单价。</view>
+      <block wx:if="{{isAdmin && itemLoaded}}">
+        <view class="keep-cats">
+          <view class="keep-cat {{itemCat === '' ? 'on' : ''}}" bindtap="setItemCat" data-id="" hover-class="chip-hover" hover-stay-time="80" aria-role="button" aria-label="看全部分类">全部</view>
+          <view wx:for="{{itemCats}}" wx:key="name" class="keep-cat {{itemCat === item.name ? 'on' : ''}}" bindtap="setItemCat" data-id="{{item.name}}" hover-class="chip-hover" hover-stay-time="80" aria-role="button" aria-label="筛选{{item.name}}">{{item.name}}</view>
+        </view>
+        <view class="keep-tools">
+          <input class="keep-q" placeholder="搜索项目名" value="{{itemQuery}}" bindinput="onItemQuery" confirm-type="search" aria-label="搜索单项价项目名" />
+        </view>
+        <view
+          class="price-row"
+          wx:for="{{itemRows}}"
+          wx:key="id"
+          bindtap="editItemPrice"
+          data-id="{{item.id}}"
+          hover-class="price-row-hover"
+          hover-start-time="20"
+          hover-stay-time="80"
+          aria-role="button"
+          aria-label="{{item.name}}，{{item.price}}元每{{item.unit}}">
+          <view class="price-info">
+            <view class="price-name">
+              <text class="price-name-t">{{item.name}}</text>
+              <text class="pr-edited" wx:if="{{item.custom}}">已改</text>
+            </view>
+            <view class="price-note">{{item.cat}}<text wx:if="{{item.desc}}"> · {{item.desc}}</text></view>
+          </view>
+          <view class="price-vals">
+            <view class="price-num">{{item.price}}<text class="price-unit"> 元/{{item.unit}}</text></view>
+            <view class="price-base" wx:if="{{item.custom}}">全局 {{item.base}}</view>
+          </view>
+          <text
+            wx:if="{{item.custom}}"
+            class="price-reset"
+            catchtap="resetItemPrice"
+            data-id="{{item.id}}"
+            aria-role="button"
+            aria-label="恢复{{item.name}}的全局价">恢复</text>
+        </view>
+        <view class="keep-empty" wx:if="{{!itemRows.length}}">没有匹配的项目</view>
+        <view class="tip">点项目改本公司单价，输入框留空即恢复全局价。单价按公司隔离，保存后之后的新报价生效，已归档报价不变；项目与空间挂载仍按全局价目表。</view>
+      </block>
+      <block wx:elif="{{isAdmin}}">
+        <view class="state-bar inner">
+          <text class="sn-t {{itemError ? 'sn-err' : ''}}">{{itemError || '正在读取单项价...'}}</text>
+          <text class="sn-a" wx:if="{{itemError}}" bindtap="loadItems" hover-class="sn-a-hover" hover-stay-time="80" aria-role="button" aria-label="重新读取单项价">重新读取</text>
+        </view>
+      </block>
+    </block>
+  </view>
+
+  <view class="card">
+    <view class="card-head {{planDirty ? 'is-dirty' : ''}}" id="c-plan" bindtap="toggleCard" data-k="plan" hover-class="card-head-hover" hover-stay-time="80" aria-role="button" aria-label="{{openCards.plan ? '收起局部翻新单价' : '展开局部翻新单价'}}">
+      <view class="ch-left">
+        <view class="ch-title-row">
+          <text class="card-title">局部翻新单价</text>
+          <text class="st st-dirty" wx:if="{{planDirty}}">未保存</text>
+        </view>
+        <view class="card-sum" wx:if="{{!openCards.plan}}">{{planSum}}</view>
+      </view>
+      <view class="ch-right">
+        <text class="scope scope-company" wx:if="{{companyBound}}">公司内生效</text>
+        <text class="scope scope-local" wx:else>只在本机生效</text>
+        <text class="scope scope-lock" wx:if="{{companyBound && !canEditUnit}}">只读</text>
+        <text class="card-src">{{planSource}}</text>
+        <text class="kh-arrow">{{openCards.plan ? '收起 ›' : '展开 ›'}}</text>
+      </view>
+    </view>
+    <block wx:if="{{openCards.plan}}">
+      <view class="prow" wx:for="{{planRows}}" wx:key="k">
+        <view class="pr-k">
+          <text class="pr-name">{{item.label}}</text>
+          <text class="pr-unit">元/{{item.unit}}</text>
+          <text class="pr-edited" wx:if="{{item.edited}}">已改</text>
+        </view>
+        <view class="pr-inputs" wx:if="{{canEditUnit}}">
+          <input class="pr-input" type="digit" value="{{item.wl}}" data-i="{{index}}" data-f="wl" bindinput="onPlanInput" aria-label="{{item.label}}单价下限" />
+          <text class="pr-sep">~</text>
+          <input class="pr-input" type="digit" value="{{item.wh}}" data-i="{{index}}" data-f="wh" bindinput="onPlanInput" aria-label="{{item.label}}单价上限" />
+        </view>
+        <view class="pr-v" wx:else>{{item.wl}} ~ {{item.wh}}</view>
+      </view>
+      <block wx:if="{{canEditUnit}}">
+        <view class="btn-primary save" bindtap="savePlan" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="保存局部翻新单价">保存局部翻新单价</view>
+        <view class="btn-ghost" bindtap="resetPlan" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="恢复默认价目">恢复默认价目</view>
+      </block>
+      <view class="tip">下限~上限是该计量单位的人工辅材价；拆除费与按处计的固定项仍按默认值。{{companyBound ? '保存后公司内所有同事同步，报价页即时按新价估算。' : '改动只在本机生效，报价页即时按新价估算。'}}</view>
+    </block>
+  </view>
+
+  <view class="card">
+    <view class="card-head {{matDirty || wallDirty ? 'is-dirty' : ''}}" id="c-mat" bindtap="toggleCard" data-k="mat" hover-class="card-head-hover" hover-stay-time="80" aria-role="button" aria-label="{{openCards.mat ? '收起主材与设备默认单价' : '展开主材与设备默认单价'}}">
+      <view class="ch-left">
+        <view class="ch-title-row">
+          <text class="card-title">主材与设备默认单价</text>
+          <text class="st st-dirty" wx:if="{{matDirty || wallDirty}}">未保存</text>
+        </view>
+        <view class="card-sum" wx:if="{{!openCards.mat}}">{{matSum}} · 壁布 {{wallSum}}</view>
+      </view>
+      <view class="ch-right">
+        <text class="scope scope-company" wx:if="{{companyBound}}">公司内生效</text>
+        <text class="scope scope-local" wx:else>只在本机生效</text>
+        <text class="scope scope-lock" wx:if="{{companyBound && !canEditUnit}}">只读</text>
+        <text class="card-src">{{matSource}}</text>
+        <text class="kh-arrow">{{openCards.mat ? '收起 ›' : '展开 ›'}}</text>
+      </view>
+    </view>
+    <block wx:if="{{openCards.mat}}">
+      <block wx:for="{{matRows}}" wx:key="k">
+        <view class="pr-group" wx:if="{{item.groupHead}}">{{item.group}}</view>
+        <view class="prow">
+          <view class="pr-k">
+            <text class="pr-name">{{item.label}}</text>
+            <text class="pr-unit">元/{{item.unit}}</text>
+            <text class="pr-edited" wx:if="{{item.edited}}">已改</text>
+          </view>
+          <input
+            wx:if="{{canEditUnit}}"
+            class="pr-input wide"
+            type="digit"
+            value="{{item.val}}"
+            data-i="{{index}}"
+            bindinput="onMatInput"
+            aria-label="{{item.label}}单价" />
+          <view class="pr-v" wx:else>{{item.val}}</view>
+        </view>
+      </block>
+      <block wx:if="{{canEditUnit}}">
+        <view class="btn-primary save" bindtap="saveMat" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="保存主材与设备单价">保存主材与设备单价</view>
+        <view class="btn-ghost" bindtap="resetMat" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="恢复默认单价">恢复默认单价</view>
+      </block>
+      <view class="tip">量房和报价卡里没手填单价时按这里的价起算，现场仍可按项目临时改，不会回写这里。{{companyBound ? '保存后公司内所有同事同步。' : '改动只在本机生效。'}}</view>
+
+      <!-- 壁布也是主材，但走云端配置：权限门与生效范围都和上面那批不同，分组头自带一套标识 -->
+      <view class="sub-head" id="c-wall">
+        <view class="ch-title-row">
+          <text class="sub-title">壁布</text>
+          <text class="st st-dirty" wx:if="{{wallDirty}}">未保存</text>
+          <text class="scope scope-lock" wx:if="{{!isAdmin}}">只读</text>
+        </view>
+        <view class="ch-right">
+          <text class="scope scope-cloud" wx:if="{{syncBound}}">影响线上报价</text>
+          <text class="scope scope-local" wx:else>未开启云同步</text>
+          <text class="card-src">{{wallSource}}</text>
+        </view>
+      </view>
+      <view class="prow">
+        <view class="pr-k">
+          <text class="pr-name">墙面壁布</text>
+          <text class="pr-unit">元/㎡</text>
+        </view>
+        <input
+          wx:if="{{isAdmin}}"
+          class="pr-input wide"
+          type="digit"
+          value="{{wallVal}}"
+          bindinput="onWallInput"
+          aria-label="壁布单价" />
+        <view class="pr-v" wx:else>{{wallVal}}</view>
+      </view>
+      <view class="state-bar inner" wx:if="{{!syncBound}}">
+        <text class="sn-t">壁布单价要存到云端才进报价。开启云同步后才能改这一项。</text>
+        <text class="sn-a" bindtap="goSync" hover-class="sn-a-hover" hover-stay-time="80" aria-role="button" aria-label="去开启云同步">去开启云同步</text>
+      </view>
+      <block wx:if="{{isAdmin && syncBound}}">
+        <view class="btn-primary save" bindtap="saveWall" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="保存壁布单价">保存壁布单价</view>
+        <view class="btn-ghost" bindtap="resetWall" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="恢复默认壁布单价">恢复默认 45 元/㎡</view>
+      </block>
+      <view class="tip">壁布和上面那批主材计价方式不同：其余主材由全包系数统一计提，只有壁布按这个单价直计，所以单独一组、单独保存。填 0 表示不自动计价，仍按选样另计；壁布前的耐水腻子基层按价目表另计。</view>
+    </block>
+  </view>
+
+  <view class="card">
+    <view class="card-head {{waterDirty ? 'is-dirty' : ''}}" id="c-water" bindtap="toggleCard" data-k="water" hover-class="card-head-hover" hover-stay-time="80" aria-role="button" aria-label="{{openCards.water ? '收起水电改造起步价' : '展开水电改造起步价'}}">
+      <view class="ch-left">
+        <view class="ch-title-row">
+          <text class="card-title">水电改造起步价</text>
+          <text class="st st-dirty" wx:if="{{waterDirty}}">未保存</text>
+        </view>
+        <view class="card-sum" wx:if="{{!openCards.water}}">{{waterSum}}</view>
+      </view>
+      <view class="ch-right">
+        <text class="scope scope-company" wx:if="{{companyBound}}">公司内生效</text>
+        <text class="scope scope-local" wx:else>只在本机生效</text>
+        <text class="scope scope-lock" wx:if="{{companyBound && !canEditUnit}}">只读</text>
+        <text class="card-src">{{waterStartSource}}</text>
+        <text class="kh-arrow">{{openCards.water ? '收起 ›' : '展开 ›'}}</text>
+      </view>
+    </view>
+    <block wx:if="{{openCards.water}}">
+      <view class="prow">
+        <view class="pr-k">
+          <text class="pr-name">起步价</text>
+          <text class="pr-unit">元/户</text>
+        </view>
+        <input
+          wx:if="{{canEditUnit}}"
+          class="pr-input wide"
+          type="digit"
+          value="{{waterStart.price}}"
+          data-f="price"
+          bindinput="onWaterStartInput"
+          aria-label="水电改造起步价" />
+        <view class="pr-v" wx:else>{{waterStart.price}}</view>
+      </view>
+      <view class="prow">
+        <view class="pr-k">
+          <text class="pr-name">起步价含点位</text>
+          <text class="pr-unit">个</text>
+        </view>
+        <input
+          wx:if="{{canEditUnit}}"
+          class="pr-input wide"
+          type="number"
+          value="{{waterStart.points}}"
+          data-f="points"
+          bindinput="onWaterStartInput"
+          aria-label="起步价含点位数" />
+        <view class="pr-v" wx:else>{{waterStart.points}}</view>
+      </view>
+      <block wx:if="{{canEditUnit}}">
+        <view class="btn-primary save" bindtap="saveWaterStart" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="保存水电起步价">保存水电起步价</view>
+        <view class="btn-ghost" bindtap="resetWaterStart" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="恢复默认起步价">恢复默认起步价</view>
+      </block>
+      <view class="tip">前 {{waterStart.points}} 个点位含在起步价内，超出按强电 → 弱电 → 水路各自单价加收；点位为空时仍按起步价包干。{{companyBound ? '保存后公司内所有同事同步。' : '改动只在本机生效。'}}</view>
+    </block>
+  </view>
+</view>
+
+<!-- 全页改动汇总：点名字跳回那张卡单独保存，系数统一在这里保存 -->
+<view class="save-bar" wx:if="{{dirtyCount > 0}}">
+  <view class="sb-tip">
+    <text class="sb-scope">{{dirtyCount}} 处改动还没保存</text>
+    <view class="sb-items">
+      <text class="sb-item" wx:for="{{dirtyItems}}" wx:key="k" bindtap="goDirty" data-k="{{item.k}}" hover-class="chip-hover" hover-stay-time="80" aria-role="button" aria-label="跳到{{item.name}}">{{item.name}}</text>
+    </view>
+  </view>
+  <!-- 系数保存：只保存计算系数到云端，各分区单价在卡片内各自保存 -->
+  <view class="sb-btn" wx:if="{{coefDirty && syncBound}}" bindtap="save" hover-class="sb-btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="保存计算系数">{{busy ? '保存中...' : '保存系数'}}</view>
+  <!-- 没开云同步时系数存不进云端，提示去开启 -->
+  <view class="sb-btn" wx:elif="{{coefDirty}}" bindtap="goSync" hover-class="sb-btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="去开启云同步">开启云同步</view>
+</view>

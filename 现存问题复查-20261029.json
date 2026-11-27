@@ -1,0 +1,22 @@
+{
+  "title": "小程序现存问题复查（含 DevTools 实测）",
+  "date": "2026-10-29",
+  "markdown": "现存问题复查-20261029.md",
+  "canvas": "https://cursor.com/canvas/store-7c3ccd72-7528-42af-adac-ee62faf6f3ef/5bf8d134-7f42-4a95-8378-9664ad1d14a6",
+  "devtools_out": "scripts/devtools-test/out/",
+  "counts": {
+    "tracked": 24,
+    "P0": 4,
+    "P1": 10,
+    "P2": 7,
+    "P3": 3
+  },
+  "verified_in_devtools": [
+    "B5",
+    "B6",
+    "C4",
+    "homepage_active_pid",
+    "api_ping",
+    "upload_auth"
+  ]
+}

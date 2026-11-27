@@ -1,0 +1,45 @@
+.page {
+  padding: 24rpx 24rpx calc(40rpx + env(safe-area-inset-bottom));
+  background: var(--bg-primary);
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.head { padding: 8rpx 8rpx 16rpx; }
+.head-t { font-size: 40rpx; font-weight: 700; color: var(--text-primary); }
+.head-sub { font-size: 25rpx; color: var(--text-secondary); line-height: 1.6; margin-top: 8rpx; }
+
+.tip {
+  font-size: 24rpx; line-height: 1.6; color: var(--text-secondary);
+  background: var(--bg-section); border-radius: 16rpx;
+  padding: 18rpx 20rpx; margin: 8rpx 0 20rpx;
+}
+
+.preview-tip {
+  font-size: 24rpx; line-height: 1.6; color: var(--text-secondary);
+  background: var(--bg-card); border-radius: 16rpx;
+  padding: 16rpx 20rpx; margin-bottom: 20rpx;
+}
+
+.list { display: flex; flex-direction: column; gap: 16rpx; }
+
+.item {
+  display: flex; align-items: center;
+  background: var(--bg-card); border-radius: 22rpx;
+  padding: 18rpx; box-shadow: 0 4rpx 18rpx rgba(0, 0, 0, 0.04);
+}
+.item-hover { background: var(--bg-section); }
+
+.thumb {
+  width: 168rpx; height: 224rpx; border-radius: 14rpx;
+  flex-shrink: 0; background: var(--bg-section);
+}
+
+.body { flex: 1; min-width: 0; padding: 0 20rpx; }
+.no { font-size: 24rpx; color: var(--accent-color); font-weight: 600; letter-spacing: 1rpx; }
+.t { font-size: 29rpx; font-weight: 600; color: var(--text-primary); line-height: 1.4; margin-top: 8rpx; }
+.h { font-size: 24rpx; color: var(--text-secondary); margin-top: 8rpx; }
+
+.arrow { font-size: 40rpx; color: var(--text-secondary); padding-right: 6rpx; flex-shrink: 0; }
+
+.foot { font-size: 24rpx; color: var(--text-secondary); line-height: 1.6; padding: 28rpx 8rpx 0; }

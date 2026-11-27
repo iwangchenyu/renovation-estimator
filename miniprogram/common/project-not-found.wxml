@@ -1,0 +1,10 @@
+<!-- 项目找不到的统一兜底页。文案与客户档案页一致，样式在 app.wxss 的 .nf-*，四个页面各自 import 后渲染这一份。 -->
+<template name="projectNotFound">
+  <view class="page">
+    <view class="card nf-card">
+      <view class="nf-text">{{nfText}}</view>
+      <view class="btn-ghost nf-btn" hover-class="btn-hover" bindtap="nfBack">返回</view>
+      <view class="nf-fresh" wx:if="{{nfFresh}}" hover-class="btn-hover" bindtap="nfStartFresh">{{nfFresh}}</view>
+    </view>
+  </view>
+</template>

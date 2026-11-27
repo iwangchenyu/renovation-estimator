@@ -1,0 +1,248 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: #f4f1ec;
+  color: #2b2b2b;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.page {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 24px) 16px calc(env(safe-area-inset-bottom, 0px) + 40px);
+}
+
+/* 品牌条 */
+.brand-bar { padding: 2px 8px 14px; }
+.brand-main { display: flex; align-items: center; gap: 12px; }
+.brand-logo { width: 52px; height: 52px; object-fit: contain; flex: none; }
+.brand-text { min-width: 0; }
+.brand-name { font-size: 18px; font-weight: 700; color: #e8552f; }
+.brand-sub { font-size: 12px; color: #8a8078; margin-top: 3px; }
+.brand-tags { display: flex; flex-wrap: wrap; margin-top: 10px; }
+.brand-tags span {
+  font-size: 12px; color: #b0431f; background: #fff3ee;
+  border-radius: 999px; padding: 5px 12px; margin-right: 8px; margin-bottom: 6px; font-weight: 600;
+}
+.brand-tags .tag-green { color: #1f7a4d; background: #eef6f0; }
+
+.page-title { font-size: 22px; font-weight: 700; margin: 14px 0 8px; }
+.page-desc { font-size: 14px; color: #7a726c; line-height: 1.7; margin-bottom: 20px; }
+
+.field { margin-bottom: 16px; }
+.field-label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: #3a352f; }
+
+/* 卡片 */
+.group-card {
+  background: #ffffff; border: 1px solid #eee7df; border-radius: 16px;
+  padding: 16px; margin-bottom: 14px;
+  box-shadow: 0 2px 12px rgba(120, 90, 60, 0.05);
+}
+
+.input-plain, .select, textarea.input-plain {
+  width: 100%; border: 1px solid #e2dcd4; border-radius: 12px;
+  background: #ffffff; color: #2b2b2b; font-size: 15px; padding: 0 14px;
+  box-sizing: border-box;
+}
+.input-plain { height: 50px; }
+.select { height: 50px; appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%238a8078' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 16px center;
+}
+textarea.input-plain { height: 72px; padding: 12px 14px; resize: vertical; line-height: 1.6; font-family: inherit; }
+.input-plain::placeholder, textarea.input-plain::placeholder { color: #b8aea4; font-size: 13px; }
+.input-plain:focus, .select:focus, textarea.input-plain:focus { outline: none; border-color: #e8552f; }
+
+/* 双列尺寸网格 */
+.size-grid { display: flex; gap: 10px; }
+.size-grid .field { flex: 1; margin-bottom: 0; }
+.size-grid .field-half { flex: 0 0 32%; }
+.unit-suffix { position: relative; }
+.unit-suffix .input-plain { padding-right: 40px; }
+.unit-suffix::after {
+  content: attr(data-unit); position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  font-size: 13px; color: #a49c94; pointer-events: none;
+}
+
+/* 房间卡 */
+.room-card { position: relative; }
+.room-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.room-name-title { font-size: 16px; font-weight: 700; color: #e8552f; }
+.room-del {
+  border: none; background: #f6ece8; color: #b0431f; font-size: 13px; font-weight: 600;
+  border-radius: 999px; padding: 6px 14px; cursor: pointer;
+}
+.room-del:active { background: #efd9d2; }
+.room-result {
+  display: flex; gap: 10px; margin-top: 12px;
+}
+.room-pill {
+  flex: 1; background: #faf6f1; border: 1px solid #eee7df; border-radius: 12px; padding: 10px 12px;
+}
+.room-pill .rp-label { font-size: 12px; color: #8a8078; }
+.room-pill .rp-num { font-size: 20px; font-weight: 800; color: #2b2b2b; margin-top: 2px; }
+.room-pill .rp-num span { font-size: 12px; font-weight: 500; color: #8a8078; }
+
+/* 添加房间 */
+.add-room-btn {
+  width: 100%; height: 52px; border: 1.5px dashed #e0b8a8; border-radius: 16px;
+  background: #fff8f4; color: #e8552f; font-size: 15px; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 14px;
+}
+.add-room-btn:active { background: #ffefe8; }
+
+/* 汇总 */
+.summary-card {
+  background: linear-gradient(135deg, #e8552f, #d1481f); color: #fff;
+  border-radius: 16px; padding: 18px; margin-bottom: 14px;
+}
+.summary-title { font-size: 14px; opacity: 0.9; }
+.summary-row { display: flex; justify-content: space-between; margin-top: 12px; }
+.summary-item { text-align: center; flex: 1; }
+.summary-item .si-num { font-size: 26px; font-weight: 800; }
+.summary-item .si-label { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+
+/* 按钮 */
+.primary-btn {
+  width: 100%; height: 52px; border: none; border-radius: 12px;
+  background: #e8552f; color: #ffffff; font-size: 17px; font-weight: 700;
+  cursor: pointer; margin-top: 6px;
+}
+.primary-btn:active { background: #cf4726; }
+.ghost-btn {
+  width: 100%; height: 48px; border: 1px solid #d8d0c6; border-radius: 12px;
+  background: #ffffff; color: #5a534d; font-size: 15px; margin-top: 12px; cursor: pointer;
+}
+.ghost-btn.danger { color: #b0431f; border-color: #e8c9bf; }
+.fine-print { font-size: 12px; color: #a49c94; line-height: 1.7; margin-top: 12px; }
+
+.cta-note { background: #fff3ee; border-radius: 16px; padding: 16px 18px; margin-top: 16px; }
+.cta-note p { font-size: 14px; color: #b0431f; line-height: 1.7; font-weight: 600; }
+
+/* 图片弹层 */
+.img-modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; }
+.img-modal.hidden { display: none; }
+.img-modal-mask { position: absolute; inset: 0; background: rgba(0,0,0,0.6); }
+.img-modal-body { position: relative; max-width: 92vw; max-height: 92vh; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 12px; }
+.img-modal-body img { max-width: 100%; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.35); }
+.img-modal-actions { display: flex; gap: 10px; }
+.img-modal-actions .primary-btn { margin-top: 0; text-decoration: none; display: inline-flex; align-items: center; padding: 12px 22px; }
+.img-modal-actions .ghost-btn { margin-top: 0; }
+
+/* 单管理工具条 */
+.note-toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.tb-btn {
+  flex: 1 1 auto; min-height: 40px; border: 1px solid #e2dcd4; border-radius: 10px;
+  background: #fff; color: #5a534d; font-size: 13px; font-weight: 600; cursor: pointer; padding: 8px 10px;
+}
+.tb-btn:active { background: #f4ede6; }
+
+/* 输入校验红框 */
+.input-plain.invalid { border-color: #d9534f !important; background: #fff7f6; }
+.field-err { font-size: 12px; color: #d9534f; margin-top: 6px; display: none; }
+.field-err.show { display: block; }
+
+/* 旧房问题勾选 */
+.issue-group { margin-top: 12px; }
+.issue-label { font-size: 13px; font-weight: 600; color: #3a352f; margin-bottom: 8px; }
+.issue-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.issue-chip {
+  border: 1px solid #e2dcd4; background: #fff; color: #6a625b; font-size: 13px;
+  border-radius: 999px; padding: 7px 13px; cursor: pointer;
+}
+.issue-chip.on { background: #fff3ee; border-color: #e8552f; color: #b0431f; font-weight: 600; }
+
+/* 历史弹层 */
+.history-body { width: 92vw; max-width: 420px; background: #f7f3ee; border-radius: 16px; padding: 18px; }
+.history-title { font-size: 18px; font-weight: 700; margin-bottom: 14px; text-align: center; }
+.history-item {
+  background: #fff; border: 1px solid #eee7df; border-radius: 12px; padding: 13px 14px; margin-bottom: 10px;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+}
+.history-item .hi-main { min-width: 0; }
+.history-item .hi-title { font-size: 15px; font-weight: 700; }
+.history-item .hi-meta { font-size: 12px; color: #8a8078; margin-top: 3px; }
+.history-item .hi-del { border: none; background: #f6ece8; color: #b0431f; border-radius: 999px; padding: 6px 12px; font-size: 12px; cursor: pointer; flex: none; }
+.history-empty { text-align: center; color: #a49c94; font-size: 14px; padding: 30px 0; }
+#history-cancel { margin-top: 14px; }
+
+/* ===== 紧凑化覆盖 ===== */
+.page { padding: calc(env(safe-area-inset-top, 0px) + 14px) 14px calc(env(safe-area-inset-bottom, 0px) + 28px); }
+.brand-bar { padding: 0 4px 10px; }
+.brand-logo { width: 46px; height: 46px; }
+.brand-name { font-size: 17px; }
+.page-title { font-size: 20px; margin: 10px 0 6px; }
+.page-desc { font-size: 13px; line-height: 1.6; margin-bottom: 12px; }
+.field { margin-bottom: 10px; }
+.field-label { font-size: 13px; margin-bottom: 6px; }
+.group-card { padding: 13px; margin-bottom: 10px; border-radius: 14px; }
+.input-plain, .select { height: 44px; font-size: 14px; padding: 0 12px; }
+textarea.input-plain { height: 60px; padding: 10px 12px; }
+.size-grid { gap: 8px; }
+.room-head { margin-bottom: 8px; }
+.room-result { margin-top: 8px; gap: 8px; }
+.room-pill { padding: 8px 10px; }
+.room-pill .rp-num { font-size: 18px; }
+.issue-group { margin-top: 8px; }
+.issue-label { margin-bottom: 6px; }
+.issue-chip { padding: 6px 11px; font-size: 12px; }
+.add-room-btn { height: 46px; margin-bottom: 10px; font-size: 14px; border-radius: 14px; }
+.summary-card { padding: 13px; margin-bottom: 10px; border-radius: 14px; }
+.summary-row { margin-top: 8px; }
+.summary-item .si-num { font-size: 22px; }
+.primary-btn { height: 48px; font-size: 16px; }
+.ghost-btn { height: 44px; font-size: 14px; }
+.note-toolbar { margin-bottom: 10px; }
+.tb-btn { min-height: 38px; font-size: 12px; padding: 7px 8px; }
+.cta-note { padding: 12px 14px; margin-top: 12px; }
+.cta-note p { font-size: 13px; }
+.fine-print { margin-top: 8px; font-size: 11px; }
+
+/* 定位按钮与坐标提示 */
+.loc-btn { border: none; background: #fff3ee; color: #b0431f; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 10px; margin-left: 6px; cursor: pointer; }
+.geo-note { font-size: 12px; margin-top: 5px; color: #8a8078; }
+.geo-note.ok { color: #1f7a4d; }
+.geo-note.warn { color: #d9534f; }
+
+/* 现场照片 */
+.photo-group { margin-top: 10px; }
+.photo-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.photo-thumb { position: relative; width: 62px; height: 62px; }
+.photo-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+.photo-del { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; background: #333; color: #fff; border: none; font-size: 13px; line-height: 1; cursor: pointer; }
+.photo-add { width: 100%; border: 1px dashed #e0b8a8; background: #fff8f4; color: #e8552f; border-radius: 10px; padding: 9px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.photo-add:active { background: #ffefe8; }
+
+/* 房间排序按钮 */
+.room-ops { display: flex; align-items: center; gap: 6px; }
+.op-btn { width: 28px; height: 28px; border: 1px solid #eadfd6; background: #fff; color: #8a8078; border-radius: 8px; font-size: 15px; cursor: pointer; line-height: 1; }
+.op-btn:active { background: #f6ece8; }
+
+/* 细部折叠块 */
+.detail-fold { margin-top: 10px; border: 1px solid #eee7df; border-radius: 10px; background: #faf7f2; padding: 8px 12px; }
+.detail-fold summary { font-size: 13px; font-weight: 600; color: #8a8078; cursor: pointer; list-style: none; }
+.detail-fold summary::before { content: "▸ "; color: #e8552f; }
+.detail-fold[open] summary::before { content: "▾ "; }
+.detail-fold .size-grid { margin-top: 8px; }
+.detail-fold .field { margin-bottom: 8px; }
+
+/* A4 打印：屏幕隐藏清单区，打印时只显示它 */
+.print-area { display: none; }
+@media print {
+  body * { visibility: hidden; }
+  #print-area, #print-area * { visibility: visible; }
+  #print-area { display: block; position: absolute; left: 0; top: 0; width: 100%; padding: 16px; }
+  .print-doc { font-family: "Microsoft YaHei", sans-serif; color: #222; font-size: 13px; line-height: 1.7; }
+  .print-doc h1 { font-size: 20px; text-align: center; margin: 0 0 12px; }
+  .print-doc h2 { font-size: 15px; color: #b0431f; margin: 14px 0 4px; border-bottom: 1px solid #eee; padding-bottom: 4px; }
+  .print-doc p { margin: 3px 0; }
+  .print-doc .issue { color: #b0431f; }
+  .print-doc .foot { margin-top: 18px; color: #888; font-size: 11px; text-align: center; }
+  @page { margin: 18mm; }
+}

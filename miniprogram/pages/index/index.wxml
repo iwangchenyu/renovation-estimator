@@ -1,0 +1,152 @@
+<page-meta page-style="{{themeStyle}}" />
+<view class="page {{isOwner ? 'has-fab' : ''}}">
+  <!-- 品牌区 -->
+  <view class="hero">
+    <view class="hero-guide" wx:if="{{!isOwner}}" bindtap="openGuide" hover-class="hero-guide-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="查看功能介绍">功能介绍 ›</view>
+    <image class="hero-logo" src="/assets/logo.png" mode="aspectFit" aria-label="品牌标志"></image>
+    <view class="hero-name">{{brand || '装修助手'}}</view>
+    <view class="hero-slogan">{{heroSlogan}}</view>
+  </view>
+
+
+  <!-- 当前项目：从项目页进来后，首页工具会带上 pid，避免只进草稿 -->
+  <view class="active-bar" wx:if="{{activePid && !isOwner}}">
+    <view class="active-main" bindtap="openActive" hover-class="active-hover" hover-stay-time="80" aria-role="button" aria-label="查看当前项目详情">
+      <text class="active-label">当前项目</text>
+      <text class="active-name">{{activeName}}</text>
+      <text class="active-go">详情 ›</text>
+    </view>
+    <view class="active-clear" bindtap="clearActive" hover-class="active-clear-hover" hover-stay-time="80" aria-role="button" aria-label="退出当前项目">退出</view>
+  </view>
+
+  <!-- 业主反馈：有未读才出现，点击直达对应项目 -->
+  <view class="fb-hint" wx:if="{{fbHint}}" bindtap="openFeedback" hover-class="fb-hint-hover" hover-stay-time="80" aria-role="button" aria-label="查看业主反馈">
+    <text class="fbh-txt">{{fbHint.text}}</text>
+    <text class="fbh-more" wx:if="{{fbHint.more}}">还有{{fbHint.more}}条</text>
+    <text class="fbh-go">查看 ›</text>
+  </view>
+
+  <!-- 业主视图：只看师傅分享给自己的工地 -->
+  <view class="section-label" wx:if="{{isOwner}}">我的工地</view>
+  <view class="tool-list" wx:if="{{isOwner}}">
+    <view class="tool-row" bindtap="goSites" hover-class="tool-hover" hover-stay-time="80" aria-role="button" aria-label="查看我的工地">
+      <view class="tool-icon-wrap">
+        <image class="tool-icon-img" src="/assets/tool-measure.png" mode="aspectFill" aria-hidden="true" />
+      </view>
+      <view class="tool-info">
+        <view class="tool-name">我的工地</view>
+        <view class="tool-desc">量房记录 · 报价方案 · 施工进度照片</view>
+      </view>
+      <view class="tool-cta">进入 ›</view>
+    </view>
+  </view>
+
+  <!-- 工具列表（带步骤序号） -->
+  <view class="section-label" wx:if="{{!isOwner}}">{{activePid ? '继续完善当前项目' : '装修全流程 · 实用工具'}}</view>
+  <view class="tool-list" wx:if="{{!isOwner}}">
+    <view class="tool-row" bindtap="goMeasure" hover-class="tool-hover" hover-stay-time="80" aria-role="button" aria-label="第1步，开始现场量房">
+      <view class="tool-no">01</view>
+      <view class="tool-icon-wrap">
+        <image class="tool-icon-img" src="/assets/tool-measure.png" mode="aspectFill" aria-hidden="true" />
+      </view>
+      <view class="tool-info">
+        <view class="tool-name">现场量房</view>
+        <view class="tool-desc">手机记录房间尺寸、拍照、记问题</view>
+      </view>
+      <view class="tool-cta">开始 ›</view>
+    </view>
+
+    <view class="tool-row" bindtap="goQuote" hover-class="tool-hover" hover-stay-time="80" aria-role="button" aria-label="第2步，开始装修报价">
+      <view class="tool-no">02</view>
+      <view class="tool-icon-wrap">
+        <image class="tool-icon-img" src="/assets/tool-quote.png" mode="aspectFill" aria-hidden="true" />
+      </view>
+      <view class="tool-info">
+        <view class="tool-name">装修报价</view>
+        <view class="tool-desc">输入面积，快速算出半包/全包预算</view>
+      </view>
+      <view class="tool-cta">开始 ›</view>
+    </view>
+
+    <view class="tool-row" bindtap="goMaterial" hover-class="tool-hover" hover-stay-time="80" aria-role="button" aria-label="第3步，开始材料测算">
+      <view class="tool-no">03</view>
+      <view class="tool-icon-wrap">
+        <image class="tool-icon-img" src="/assets/tool-material.png" mode="aspectFill" aria-hidden="true" />
+      </view>
+      <view class="tool-info">
+        <view class="tool-name">材料测算</view>
+        <view class="tool-desc">瓷砖、乳胶漆、防水、水管电线用量</view>
+      </view>
+      <view class="tool-cta">开始 ›</view>
+    </view>
+
+    <view class="tool-row" bindtap="goSites" hover-class="tool-hover" hover-stay-time="80" aria-role="button" aria-label="第4步，查看工地进度">
+      <view class="tool-no">04</view>
+      <view class="tool-icon-wrap">
+        <image class="tool-icon-img" src="/assets/tool-sites.png" mode="aspectFill" aria-hidden="true" />
+      </view>
+      <view class="tool-info">
+        <view class="tool-name">工地进度</view>
+        <view class="tool-desc">施工节点照片 · 竣工留档 · 业主实时可见</view>
+      </view>
+      <view class="tool-cta">进入 ›</view>
+    </view>
+  </view>
+
+  <!-- 核心优势（点击查看关于我们）：文字来自公司信息，没填就不占位 -->
+  <view class="promise" wx:if="{{promises.length}}" bindtap="goAbout" aria-role="button" aria-label="查看核心优势和关于我们">
+    <view class="promise-item" wx:for="{{promises}}" wx:key="*this">
+      <image class="pi-ic-img" src="{{promiseIcons[index]}}" mode="aspectFit" aria-hidden="true" />
+      <view class="pi-txt">{{item}}</view>
+    </view>
+  </view>
+
+  <!-- 悬浮拨打按钮：业主用来一键联系师傅；师傅本人不需要（会拨到自己） -->
+  <view class="fab" wx:if="{{isOwner}}" bindtap="callPhone" hover-class="fab-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="联系师傅">
+    <image class="fab-ic" src="/assets/ic-phone-white.png" mode="aspectFit" aria-hidden="true"></image>
+    <text class="fab-txt">联系师傅</text>
+  </view>
+
+  <!-- 首次引导弹窗：品牌介绍 + 四步流程 -->
+  <view class="guide-mask" wx:if="{{showGuide && !isOwner}}" bindtap="closeGuide">
+    <view class="guide-card" catchtap="">
+      <image class="guide-logo" src="/assets/logo.png" mode="aspectFit"></image>
+      <view class="guide-title">{{brand || '装修助手'}}</view>
+      <view class="guide-desc">{{heroSlogan}}</view>
+
+      <view class="guide-steps">
+        <view class="guide-step">
+          <image class="gs-ic" src="/assets/tool-measure.png" mode="aspectFit" />
+          <view class="gs-info">
+            <view class="gs-name">现场量房</view>
+            <view class="gs-desc">记录尺寸·拍照·记问题</view>
+          </view>
+        </view>
+        <view class="guide-step">
+          <image class="gs-ic" src="/assets/tool-quote.png" mode="aspectFit" />
+          <view class="gs-info">
+            <view class="gs-name">装修报价</view>
+            <view class="gs-desc">面积自动带入·出预算</view>
+          </view>
+        </view>
+        <view class="guide-step">
+          <image class="gs-ic" src="/assets/tool-material.png" mode="aspectFit" />
+          <view class="gs-info">
+            <view class="gs-name">材料测算</view>
+            <view class="gs-desc">瓷砖·漆·防水·水电算量</view>
+          </view>
+        </view>
+        <view class="guide-step">
+          <image class="gs-ic" src="/assets/tool-sites.png" mode="aspectFit" />
+          <view class="gs-info">
+            <view class="gs-name">工地进度</view>
+            <view class="gs-desc">节点拍照·业主实时可见</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="guide-btn" bindtap="startMeasure">开始量房 ›</view>
+      <view class="guide-skip" bindtap="closeGuide">随便看看</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,111 @@
+.page { padding: 24rpx 24rpx 240rpx; background: var(--bg-primary); min-height: 100vh; }
+
+.head-card {
+  background: linear-gradient(160deg, var(--accent-color), var(--accent-bright));
+  border-radius: 24rpx; padding: 32rpx 28rpx; color: var(--on-accent);
+  box-shadow: 0 8rpx 28rpx var(--accent-shadow);
+}
+.head-t { font-size: 38rpx; font-weight: 700; }
+.head-sub { font-size: 24rpx; opacity: 0.9; margin-top: 8rpx; }
+
+.tip { font-size: 24rpx; color: var(--text-tertiary); line-height: 1.6; margin: 20rpx 0; }
+
+.card-title { font-size: 30rpx; font-weight: 600; color: var(--text-primary); }
+.card-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10rpx; }
+.only-excel {
+  font-size: 24rpx; line-height: 1.4;
+  color: var(--text-tertiary); background: var(--bg-input);
+  border-radius: 8rpx; padding: 2rpx 10rpx; white-space: nowrap;
+}
+
+/* 示例预览：不调用模板代码，只按当前选择示意排版 */
+.pv {
+  margin-top: 16rpx; padding: 22rpx 20rpx;
+  background: var(--bg-primary); border: 1rpx solid var(--border-color);
+  border-radius: 16rpx;
+}
+.pv-title { font-weight: 700; color: var(--text-primary); text-align: center; }
+.pv-meta { color: var(--text-tertiary); text-align: center; margin-top: 8rpx; }
+.pv-group { margin-top: 16rpx; }
+.pv-gt { color: var(--accent-color); font-weight: 600; }
+.pv-row {
+  display: flex; justify-content: space-between; gap: 16rpx;
+  color: var(--text-body); padding: 6rpx 0;
+  border-bottom: 1rpx dashed var(--border-color);
+}
+.pv-row:last-child { border-bottom: none; }
+.pv-terms {
+  margin-top: 16rpx; padding-top: 12rpx; border-top: 1rpx solid var(--border-color);
+  color: var(--text-secondary);
+}
+.pv-terms.off { color: var(--text-tertiary); }
+.t-input {
+  margin-top: 16rpx; font-size: 28rpx; color: var(--text-primary);
+  background: var(--bg-input); border-radius: 12rpx; padding: 18rpx;
+}
+.t-hint { font-size: 24rpx; color: var(--text-tertiary); line-height: 1.6; margin-top: 12rpx; }
+
+.t-label { font-size: 26rpx; color: var(--text-secondary); margin-top: 22rpx; }
+.t-label + .t-input { margin-top: 10rpx; }
+.t-reset {
+  margin-left: auto; font-size: 24rpx; color: var(--accent-color);
+  background: var(--accent-light); border-radius: 8rpx; padding: 0 14rpx; min-height: 88rpx;
+  display: flex; align-items: center;
+}
+.t-reset.hover { opacity: 0.8; }
+
+/* 合同备注：序号挂在左侧，正文用自增高 textarea，长条款不被截断 */
+.note-row {
+  display: flex; align-items: flex-start; gap: 14rpx;
+  margin-top: 16rpx; padding-top: 16rpx;
+  border-top: 1rpx solid var(--bg-input);
+}
+.note-i {
+  flex-shrink: 0; width: 40rpx; text-align: center;
+  font-size: 24rpx; color: var(--text-tertiary); line-height: 1.8;
+}
+.note-area {
+  flex: 1; min-width: 0; min-height: 76rpx;
+  font-size: 26rpx; line-height: 1.6; color: var(--text-primary);
+  background: var(--bg-input); border-radius: 12rpx; padding: 16rpx;
+}
+
+.f-tabs { display: flex; gap: 12rpx; margin-top: 16rpx; }
+.ft {
+  flex: 1; text-align: center; font-size: 28rpx; padding: 20rpx 0;
+  border-radius: 14rpx; background: var(--bg-input); color: var(--text-secondary);
+  border: 1rpx solid var(--border-color);
+}
+.ft.on {
+  background: var(--accent-light); color: var(--accent-color);
+  border-color: var(--accent-border); font-weight: 600;
+}
+.ft.hover { opacity: 0.85; }
+
+.sw-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16rpx;
+  padding: 18rpx 0; border-bottom: 1rpx solid var(--bg-input);
+}
+.sw-row:last-child { border-bottom: none; }
+.sw-left { flex: 1; min-width: 0; }
+.sw-left .t-hint { margin-top: 6rpx; }
+.sw { transform: scale(0.85); flex-shrink: 0; }
+
+.save-bar {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  display: flex; gap: 16rpx;
+  padding: 20rpx 24rpx calc(28rpx + env(safe-area-inset-bottom));
+  background: var(--bg-card); box-shadow: 0 -6rpx 24rpx rgba(0,0,0,0.06);
+  z-index: 50;
+}
+.sb-btn {
+  flex: 1; text-align: center; font-size: 28rpx; padding: 26rpx 0;
+  border-radius: 18rpx; background: var(--bg-input); color: var(--text-body);
+  transition: background-color 0.15s, opacity 0.15s;
+}
+.sb-btn.primary {
+  background: linear-gradient(135deg, var(--accent-color), var(--accent-dark)); color: var(--on-accent); font-weight: 600;
+}
+.sb-btn.primary.dis { opacity: 0.55; }
+.sb-btn.hover { background: var(--border-color); }
+.sb-btn.primary.hover { opacity: 0.9; }

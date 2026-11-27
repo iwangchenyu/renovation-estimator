@@ -1,0 +1,89 @@
+<page-meta page-style="{{themeStyle}}" />
+<view class="page">
+  <view class="page-title">数据迁移</view>
+  <view class="page-desc">导出项目数据用于备份，或从备份文件恢复</view>
+
+  <!-- 与「云端同步」的分工放在首屏：一个是手动打包文件，一个是平时自动上云 -->
+  <view class="diff-card" bindtap="goSync" hover-class="diff-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="去云端同步页，开启自动备份">
+    <view class="diff-head">
+      <text class="diff-t">这一页是手动备份</text>
+      <text class="diff-go">云端同步 ›</text>
+    </view>
+    <view class="diff-d">导出的 JSON 含全部项目、量房报价与公司配置，但不含照片文件；照片要靠云端同步保存。想要平时自动备份、换手机不用手动导，去「云端同步」开启即可。</view>
+  </view>
+
+  <!-- 导出区 -->
+  <view class="card">
+    <view class="section-title">导出数据</view>
+    <view class="section-desc">将全部项目数据导出为 JSON 文件，可用于备份或迁移到其他设备</view>
+    
+    <view class="info-row">
+      <text class="info-label">当前项目数</text>
+      <text class="info-value">{{projectCount}} 个</text>
+    </view>
+    
+    <view class="btn-primary" bindtap="doExport" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="把本机全部数据导出为备份文件">导出数据到文件</view>
+    
+    <view class="export-tip" wx:if="{{exportMsg}}">
+      <text class="{{exportOk ? 'success' : 'error'}}">{{exportMsg}}</text>
+    </view>
+  </view>
+
+  <!-- 导入区 -->
+  <view class="card">
+    <view class="section-title">导入数据</view>
+    <view class="section-desc">从 JSON 备份文件恢复项目数据</view>
+    
+    <view class="import-options">
+      <view class="option-row">
+        <switch checked="{{overwrite}}" color="{{themeAccent}}" bindchange="onOverwriteChange" />
+        <text class="option-label">覆盖模式（关闭则合并）</text>
+      </view>
+      <view class="option-desc" wx:if="{{!overwrite}}">
+        合并模式：同名项目按分区时间戳取新版；公司资料、水印与公司配置仅在本机未配置时补入
+      </view>
+      <view class="option-desc warn" wx:else>
+        覆盖模式：本地同名项目与公司资料、水印、界面设置、报价单模板、报价口径将被导入数据替换，请谨慎使用
+      </view>
+    </view>
+    
+    <view class="btn-ghost" bindtap="doImport" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="选择备份文件导入本机">选择文件导入</view>
+    
+    <view class="import-result" wx:if="{{importResult}}">
+      <view class="result-title">导入完成</view>
+      <view class="result-row">新增 {{importResult.added}} 个项目</view>
+      <view class="result-row">更新 {{importResult.updated}} 个项目</view>
+      <view class="result-row" wx:if="{{importResult.skipped}}">跳过 {{importResult.skipped}} 个无效项</view>
+      <view class="result-row" wx:if="{{importResult.settings}}">恢复 {{importResult.settings}}</view>
+    </view>
+    
+    <view class="import-tip" wx:if="{{importMsg}}">
+      <text class="{{importOk ? 'success' : 'error'}}">{{importMsg}}</text>
+    </view>
+  </view>
+
+  <!-- 说明 -->
+  <view class="card">
+    <view class="section-title">使用说明</view>
+    <view class="help-item">
+      <view class="help-dot">1</view>
+      <view class="help-text">导出数据包含全部项目信息（量房/报价/材料/施工）、公司资料与水印，以及界面设置、报价单模板、报价口径等公司配置，但不含照片文件</view>
+    </view>
+    <view class="help-item">
+      <view class="help-dot">2</view>
+      <view class="help-text">照片已通过云同步上传的，导入后仍可访问；本地照片需重新上传</view>
+    </view>
+    <view class="help-item">
+      <view class="help-dot">3</view>
+      <view class="help-text">公司配置（界面设置、报价单模板、报价口径等）在导出包里；开了云端同步，这批配置会随同步下发，不必手动导出</view>
+    </view>
+    <view class="help-item">
+      <view class="help-dot">4</view>
+      <view class="help-text">建议在 Wi-Fi 环境下操作，大文件导出导入可能耗时较长</view>
+    </view>
+    <view class="help-item">
+      <view class="help-dot">5</view>
+      <view class="help-text">导入前请确认文件格式正确，错误格式可能导致导入失败</view>
+    </view>
+  </view>
+</view>

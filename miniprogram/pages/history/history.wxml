@@ -1,0 +1,67 @@
+<page-meta page-style="{{themeStyle}}" />
+<view class="page">
+  <view class="page-title">装修项目</view>
+  <view class="page-desc">一个客户一个项目，量房/报价/材料/施工全程归档。</view>
+
+  <!-- 项目多起来后按客户/地址/电话找，按最近、面积、报价排序 -->
+  <view class="tools" wx:if="{{list.length || keyword}}">
+    <view class="search-box">
+      <input class="search-input" value="{{keyword}}" bindinput="onSearch" placeholder="搜索客户 / 地址 / 电话" confirm-type="search" />
+      <view class="search-clear" wx:if="{{keyword}}" bindtap="clearSearch" aria-role="button" aria-label="清除搜索">×</view>
+    </view>
+    <view class="sort-row">
+      <view class="sort-chip {{sort === 'recent' ? 'on' : ''}}" bindtap="setSort" data-v="recent">最近</view>
+      <view class="sort-chip {{sort === 'area' ? 'on' : ''}}" bindtap="setSort" data-v="area">面积</view>
+      <view class="sort-chip {{sort === 'quote' ? 'on' : ''}}" bindtap="setSort" data-v="quote">报价</view>
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{list.length === 0 && !keyword}}">
+    <image class="empty-ic-img" src="/assets/ic-project.png" mode="aspectFit" />
+    <view class="empty-text">还没有项目</view>
+    <view class="empty-hint">量房后点「更多 → 存入项目」即可建档</view>
+    <view class="empty-btn" bindtap="goMeasure" hover-class="empty-btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="进入现场量房建档">现场量房</view>
+  </view>
+
+  <view class="empty" wx:if="{{list.length === 0 && keyword}}">
+    <view class="empty-text">没有匹配的项目</view>
+    <view class="empty-hint">换个客户称呼、地址或电话再试</view>
+    <view class="empty-btn" bindtap="clearSearch" hover-class="empty-btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="清除搜索关键词，显示全部项目">清除搜索</view>
+  </view>
+
+  <view class="rec-card" wx:for="{{list}}" wx:key="pid" bindtap="openProject" data-pid="{{item.pid}}">
+    <view class="rec-head">
+      <view class="rec-name">{{item.name}}</view>
+      <view class="rec-right">
+        <view class="rec-area">{{item.sumFloor}}㎡</view>
+        <view class="rec-more" catchtap="openMore" data-pid="{{item.pid}}" aria-role="button" aria-label="更多操作：打开或删除项目">⋯</view>
+        <view class="rec-arrow">›</view>
+      </view>
+    </view>
+    <view class="rec-addr">{{item.addr || '未填地址'}}</view>
+    <view class="rec-meta">{{item.date}} {{item.time}} · {{item.roomCount}}间房<text wx:if="{{item.incompleteRooms}}">（{{item.incompleteRooms}}间未完成）</text></view>
+    <!-- 报价金额与电话直接摆在卡片上：排序按报价排却看不见金额、号码要挨个点开项目找，都是白点 -->
+    <view class="rec-line" wx:if="{{item.quoteText || item.phone}}">
+      <view class="rec-quote" wx:if="{{item.quoteText}}">报价 {{item.quoteText}}</view>
+      <view class="rec-tel" wx:if="{{item.phone}}" catchtap="callPhone" data-phone="{{item.phone}}" hover-class="rec-tel-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="拨打{{item.name}}的电话">
+        <image class="rec-tel-ic" src="/assets/ic-phone.png" mode="aspectFit" />
+        <text class="rec-tel-no">{{item.phone}}</text>
+      </view>
+    </view>
+    <!-- 进度徽标 -->
+    <view class="rec-progress">
+      <view class="rp-item {{item.measureComplete ? 'done' : ''}}">量房</view>
+      <image class="rp-arrow" src="/assets/ic-flow.png" mode="aspectFit" />
+      <view class="rp-item {{item.hasQuote ? 'done' : ''}}">报价</view>
+      <image class="rp-arrow" src="/assets/ic-flow.png" mode="aspectFit" />
+      <view class="rp-item {{item.hasMaterial ? 'done' : ''}}">材料</view>
+      <image class="rp-arrow" src="/assets/ic-flow.png" mode="aspectFit" />
+      <view class="rp-item {{item.hasConstruction ? 'done' : ''}}">施工</view>
+    </view>
+  </view>
+
+  <view class="undo-bar" wx:if="{{undoVisible}}">
+    <text class="undo-text">已删除「{{undoName}}」</text>
+    <view class="undo-btn" bindtap="undoDelete">撤销</view>
+  </view>
+</view>

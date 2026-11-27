@@ -1,0 +1,78 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/quote/quote",
+    "pages/material/material",
+    "pages/brand/brand",
+    "pages/measure/measure",
+    "pages/history/history",
+    "pages/project/project",
+    "pages/construction/construction",
+    "pages/sites/sites",
+    "pages/album/album",
+    "pages/watermark/watermark",
+    "pages/privacy/privacy",
+    "pages/about/about",
+    "pages/help/help",
+    "pages/mine/mine",
+    "pages/sync/sync",
+    "pages/company/company",
+    "pages/team/team",
+    "pages/join/join",
+    "pages/migration/migration",
+    "pages/pricing/pricing",
+    "pages/ui-settings/ui-settings",
+    "pages/quote-tpl/quote-tpl"
+  ],
+  "subpackages": [
+    {
+      "root": "marketing",
+      "pages": [
+        "index/index",
+        "detail/detail"
+      ]
+    }
+  ],
+  "window": {
+    "backgroundTextStyle": "@bgTxtStyle",
+    "navigationBarBackgroundColor": "@navBgColor",
+    "navigationBarTitleText": "装修助手",
+    "navigationBarTextStyle": "@navTxtStyle",
+    "backgroundColor": "@bgColor"
+  },
+  "darkmode": true,
+  "themeLocation": "theme.json",
+  "tabBar": {
+    "custom": true,
+    "color": "@tabColor",
+    "selectedColor": "@tabSelectedColor",
+    "backgroundColor": "@tabBgColor",
+    "borderStyle": "@tabBorderStyle",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "assets/tab-home.png",
+        "selectedIconPath": "assets/tab-home-active.png"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的",
+        "iconPath": "assets/tab-mine.png",
+        "selectedIconPath": "assets/tab-mine-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "__usePrivacyCheck__": true,
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于量房时在地图上选择房屋位置"
+    }
+  },
+  "requiredPrivateInfos": [
+    "chooseLocation"
+  ]
+}

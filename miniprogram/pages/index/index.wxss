@@ -1,0 +1,294 @@
+/* 自定义 tabBar 盖在 webview 里（原生 tabBar 不占可视区），底部要给它让位 */
+.page { padding: 0 24rpx calc(140rpx + env(safe-area-inset-bottom)); background: var(--bg-primary); }
+/* 业主视图有悬浮拨打按钮，底部留出空间 */
+.page.has-fab { padding-bottom: calc(300rpx + env(safe-area-inset-bottom)); }
+
+/* 品牌区：渐变主视觉 + 悬浮logo */
+.hero {
+  background: linear-gradient(160deg, var(--accent-color) 0%, var(--accent-bright) 100%);
+  border-radius: 32rpx;
+  padding: 32rpx 32rpx 30rpx;
+  text-align: center;
+  margin-top: 24rpx;
+  position: relative;
+  overflow: hidden;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  right: -60rpx; top: -60rpx;
+  width: 220rpx; height: 220rpx;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  left: -40rpx; bottom: -80rpx;
+  width: 200rpx; height: 200rpx;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+}
+.hero-logo {
+  width: 88rpx; height: 88rpx;
+  margin: 0 auto;
+  border-radius: 24rpx;
+  background: var(--bg-card);
+  padding: 8rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0,0,0,0.18);
+  position: relative;
+  z-index: 1;
+}
+.hero-name { font-size: 36rpx; font-weight: 700; color: var(--on-accent); margin-top: 14rpx; position: relative; z-index: 1; }
+.hero-slogan { font-size: 24rpx; color: var(--on-accent-soft); margin-top: 6rpx; position: relative; z-index: 1; }
+/* 功能介绍入口 */
+.hero-guide {
+  position: absolute;
+  right: 28rpx; top: 28rpx;
+  font-size: 24rpx;
+  color: var(--on-accent-soft);
+  background: rgba(255,255,255,0.16);
+  min-height: 76rpx;
+  display: inline-flex; align-items: center;
+  padding: 0 24rpx;
+  border-radius: 24rpx;
+  z-index: 2;
+}
+.hero-guide:active { background: rgba(255,255,255,0.3); }
+.hero-guide-hover { background: rgba(255,255,255,0.3); }
+
+/* 工具区标题 */
+.section-label {
+  font-size: 24rpx; color: var(--text-tertiary); padding: 32rpx 8rpx 16rpx;
+}
+
+/* 工具列表 */
+.tool-row {
+  background: var(--bg-card); border-radius: 24rpx; padding: 28rpx 24rpx;
+  display: flex; align-items: center; margin-bottom: 14rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.03);
+  transition: all 0.2s;
+}
+.tool-hover { background: var(--bg-hover); transform: scale(0.98); }
+.tool-icon-wrap { position: relative; flex-shrink: 0; }
+/* 量房→报价→材料→施工 的先后顺序，序号放行首比藏在文案里好认 */
+.tool-no {
+  width: 44rpx; flex-shrink: 0; margin-right: 16rpx;
+  font-size: 24rpx; font-weight: 700; color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+.tool-icon-img {
+  width: 84rpx; height: 84rpx;
+  padding: 10rpx; box-sizing: border-box;
+  border-radius: 20rpx;
+  flex-shrink: 0;
+  /* 图标是透明底双色线条，垫一层固定浅色，深色模式下也不糊成一团 */
+  background: var(--icon-tile);
+}
+.tool-info { flex: 1; margin-left: 22rpx; }
+.tool-name { font-size: 28rpx; font-weight: 600; color: var(--text-primary); }
+.tool-desc { font-size: 24rpx; color: var(--text-secondary); margin-top: 6rpx; }
+.tool-cta {
+  font-size: 24rpx; color: var(--accent-color);
+  flex-shrink: 0;
+  background: var(--accent-light);
+  padding: 10rpx 20rpx;
+  border-radius: 24rpx;
+}
+
+/* 服务承诺 */
+.promise {
+  display: flex;
+  background: var(--bg-card);
+  border-radius: 24rpx;
+  padding: 20rpx 8rpx;
+  margin-top: 20rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.03);
+}
+.promise-item { flex: 1; min-width: 0; padding: 0 4rpx; text-align: center; }
+.pi-ic-img {
+  width: 44rpx; height: 44rpx;
+  margin: 0 auto 8rpx;
+}
+/* 标题由公司自己填，长度不定：超出就省略，完整内容在关于我们里 */
+.pi-txt { font-size: 24rpx; color: var(--text-body); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 悬浮拨打按钮（FAB） */
+.fab {
+  position: fixed;
+  right: 28rpx;
+  /* 自定义 tabBar 浮在页面之上，按钮要抬到 tabBar 上沿之上 */
+  bottom: calc(128rpx + env(safe-area-inset-bottom));
+  background: linear-gradient(135deg, var(--accent-color), var(--accent-bright));
+  border-radius: 48rpx;
+  padding: 22rpx 34rpx;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  box-shadow: 0 10rpx 28rpx var(--accent-shadow-strong);
+  z-index: 90;
+  transition: transform 0.2s;
+}
+.fab:active { transform: scale(0.95); }
+.fab-hover { transform: scale(0.95); }
+.fab-ic { width: 36rpx; height: 36rpx; }
+.fab-txt { color: var(--on-accent); font-size: 28rpx; font-weight: 600; }
+
+/* 引导弹窗 */
+.guide-mask {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.55);
+  z-index: 999;
+  display: flex; align-items: center; justify-content: center;
+}
+.guide-card {
+  width: 600rpx;
+  max-height: 86vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: var(--bg-card);
+  border-radius: 36rpx;
+  padding: 48rpx 40rpx 40rpx;
+  box-shadow: 0 24rpx 64rpx rgba(0,0,0,0.2);
+}
+.guide-logo {
+  width: 96rpx; height: 96rpx;
+  margin: 0 auto;
+  border-radius: 24rpx;
+  background: var(--bg-card);
+  box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.08);
+  margin-bottom: 20rpx;
+}
+.guide-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-align: center;
+  margin-bottom: 12rpx;
+}
+.guide-desc {
+  font-size: 24rpx;
+  color: var(--text-secondary);
+  text-align: center;
+  margin-bottom: 32rpx;
+}
+.guide-steps {
+  margin-bottom: 36rpx;
+  background: var(--bg-primary);
+  border-radius: 24rpx;
+  padding: 8rpx 28rpx;
+}
+.guide-step {
+  display: flex;
+  align-items: center;
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid var(--bg-section);
+}
+.guide-step:last-child { border-bottom: none; }
+.gs-ic {
+  width: 56rpx; height: 56rpx; padding: 9rpx; box-sizing: border-box;
+  border-radius: 16rpx; background: var(--icon-tile);
+  margin-right: 20rpx; flex-shrink: 0;
+}
+.gs-name {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 3rpx;
+}
+.gs-desc {
+  font-size: 24rpx;
+  color: var(--text-secondary);
+}
+.guide-btn {
+  background: linear-gradient(135deg, var(--accent-color), var(--accent-bright));
+  color: var(--on-accent);
+  font-size: 30rpx;
+  font-weight: 600;
+  text-align: center;
+  padding: 24rpx 0;
+  border-radius: 20rpx;
+  box-shadow: 0 8rpx 24rpx var(--accent-shadow);
+}
+.guide-skip {
+  text-align: center;
+  font-size: 24rpx;
+  color: var(--text-tertiary);
+  margin-top: 24rpx;
+  min-height: 76rpx;
+  display: flex; align-items: center; justify-content: center;
+}
+
+
+/* 当前项目条 */
+/* 业主反馈提示（有未读才出现） */
+.fb-hint {
+  margin: 16rpx 0 0;
+  padding: 20rpx 24rpx;
+  background: var(--accent-light);
+  border: 1rpx solid var(--accent-border);
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+.fb-hint-hover { opacity: 0.85; }
+.fbh-txt {
+  flex: 1; min-width: 0;
+  font-size: 26rpx; color: var(--accent-color); font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.fbh-more { flex-shrink: 0; font-size: 24rpx; color: var(--warn-text); }
+.fbh-go { flex-shrink: 0; font-size: 24rpx; color: var(--accent-color); }
+
+.active-bar {
+  margin: 8rpx 0;
+  padding: 18rpx 22rpx;
+  background: var(--accent-light);
+  border: 1rpx solid var(--accent-border);
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+.active-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+.active-hover { opacity: 0.85; }
+.active-label {
+  flex-shrink: 0;
+  font-size: 24rpx;
+  color: var(--accent-color);
+  background: var(--accent-light);
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+}
+.active-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 26rpx;
+  color: var(--text-primary);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.active-go {
+  flex-shrink: 0;
+  font-size: 24rpx;
+  color: var(--text-tertiary);
+}
+.active-clear {
+  flex-shrink: 0;
+  font-size: 24rpx;
+  color: var(--text-tertiary);
+  padding: 10rpx 16rpx;
+  min-height: 64rpx;
+  display: flex;
+  align-items: center;
+}
+.active-clear-hover { color: var(--accent-color); }

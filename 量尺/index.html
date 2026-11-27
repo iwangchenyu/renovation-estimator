@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>现场量房记录单 · 西安王师傅装修</title>
+  <link rel="stylesheet" href="./assets/style.css?v=9" />
+</head>
+<body>
+  <div class="page">
+
+    <header class="brand-bar">
+      <div class="brand-main">
+        <img class="brand-logo" src="./assets/logo.png" alt="西安王师傅装修品牌logo" />
+        <div class="brand-text">
+          <div class="brand-name">西安王师傅装修</div>
+          <div class="brand-sub">旧房翻新 · 现场量房记录 · 闭口报价0增项</div>
+        </div>
+      </div>
+      <div class="brand-tags">
+        <span>免费上门量房</span>
+        <span>自动算面积</span>
+        <span class="tag-green">多单可存本地</span>
+      </div>
+    </header>
+
+    <h1 class="page-title">现场量房记录单</h1>
+    <p class="page-desc">现场逐间录入长宽、层高，自动算地面与墙面面积，勾选旧房问题项，生成图片便于回店整理和转发。记录只存本机，可导出备份。</p>
+
+    <!-- 单管理工具条 -->
+    <div class="note-toolbar">
+      <button type="button" class="tb-btn" id="btn-new">＋ 新建一单</button>
+      <button type="button" class="tb-btn" id="btn-history">历史单</button>
+      <button type="button" class="tb-btn" id="btn-export">备份导出</button>
+      <button type="button" class="tb-btn" id="btn-import">导入备份</button>
+    </div>
+    <input type="file" id="import-file" accept="application/json,.json" hidden />
+
+    <!-- 基本信息 -->
+    <div class="group-card">
+      <div class="field">
+        <label class="field-label">客户称呼 / 联系人</label>
+        <input type="text" id="cust-name" class="input-plain" placeholder="如：张先生" />
+      </div>
+      <div class="field">
+        <label class="field-label">小区 / 地址 <button type="button" class="loc-btn" id="btn-locate">定位自动识别地址</button></label>
+        <input type="text" id="cust-addr" class="input-plain" placeholder="如：XX小区X号楼X单元" />
+        <div class="geo-note" id="geo-note"></div>
+      </div>
+      <div class="size-grid">
+        <div class="field">
+          <label class="field-label">量房日期时间</label>
+          <input type="datetime-local" id="cust-date" class="input-plain" />
+        </div>
+        <div class="field">
+          <label class="field-label">户型（选填）</label>
+          <input type="text" id="cust-layout" class="input-plain" placeholder="如：两室一厅" />
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label class="field-label">量房人（选填）</label>
+        <input type="text" id="cust-surveyor" class="input-plain" placeholder="记录本次量房师傅/设计师" />
+      </div>
+    </div>
+
+    <!-- 房间列表 -->
+    <div id="room-list"></div>
+
+    <button type="button" class="add-room-btn" id="add-room">＋ 添加一个房间</button>
+
+    <!-- 汇总 -->
+    <div class="summary-card" id="summary-card">
+      <div class="summary-title">本套量房汇总</div>
+      <div class="summary-row">
+        <div class="summary-item"><div class="si-num" id="sum-rooms">0</div><div class="si-label">已填房间</div></div>
+        <div class="summary-item"><div class="si-num" id="sum-floor">0</div><div class="si-label">地面㎡</div></div>
+        <div class="summary-item"><div class="si-num" id="sum-wall">0</div><div class="si-label">墙面㎡</div></div>
+      </div>
+    </div>
+
+    <button type="button" class="primary-btn" id="gen-img">生成量房记录单图片</button>
+    <button type="button" class="ghost-btn" id="btn-copy">复制文字版清单</button>
+    <button type="button" class="ghost-btn" id="btn-print">A4 打印清单</button>
+    <button type="button" class="ghost-btn danger" id="clear-all">清空当前单</button>
+
+    <div class="cta-note">
+      <p>记录仅保存在本机浏览器，不上传；整理后可生成图片转发，也可导出 JSON 备份换设备恢复。正式报价以免费上门量房后的闭口清单为准。</p>
+    </div>
+    <p class="fine-print">面积按 地面=长×宽、墙面=周长×层高−门窗面积 估算，层高默认2.75m可修改；异形、斜顶、挑空需在备注另注。</p>
+  </div>
+
+  <!-- 图片预览弹层 -->
+  <div class="img-modal hidden" id="img-modal">
+    <div class="img-modal-mask" id="img-close"></div>
+    <div class="img-modal-body">
+      <img id="img-preview" alt="量房记录单" />
+      <div class="img-modal-actions">
+        <a class="primary-btn" id="img-download" download="量房记录单.png">保存图片</a>
+        <button type="button" class="ghost-btn" id="img-cancel">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 历史单弹层 -->
+  <div class="img-modal hidden" id="history-modal">
+    <div class="img-modal-mask" id="history-close"></div>
+    <div class="img-modal-body history-body">
+      <div class="history-title">我的量房单</div>
+      <div id="history-list"></div>
+      <button type="button" class="ghost-btn" id="history-cancel">关闭</button>
+    </div>
+  </div>
+
+  <!-- A4 打印专用区（屏幕隐藏，打印时显示） -->
+  <div id="print-area" class="print-area"></div>
+
+  <script src="./assets/main.js?v=9"></script>
+</body>
+</html>

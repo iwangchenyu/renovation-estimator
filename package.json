@@ -1,0 +1,28 @@
+{
+  "name": "miniprogram-renovation",
+  "version": "1.3.2",
+  "description": "装修量房报价小程序 - 现场量房、装修报价、材料测算、品牌参考",
+  "scripts": {
+    "lint": "eslint miniprogram --ext .js",
+    "lint:ci": "eslint miniprogram --ext .js --max-warnings 21",
+    "lint:fix": "eslint miniprogram --ext .js --fix",
+    "lint:tests": "eslint tests --ext .js --quiet",
+    "test": "node --test \"tests/*.test.js\"",
+    "validate": "node scripts/validate.js",
+    "check:package": "node scripts/check-package.js",
+    "check:php": "find server -name '*.php' -exec php -l {} \\;"
+  },
+  "keywords": [
+    "wechat",
+    "miniprogram",
+    "renovation",
+    "decoration"
+  ],
+  "author": "",
+  "license": "UNLICENSED",
+  "private": true,
+  "devDependencies": {
+    "eslint": "^8.0.0",
+    "miniprogram-automator": "^0.13.0"
+  }
+}

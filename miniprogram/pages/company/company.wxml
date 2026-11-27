@@ -1,0 +1,119 @@
+<page-meta page-style="{{themeStyle}}" />
+<view class="page">
+  <view class="hero">
+    <view class="hero-t">公司信息</view>
+    <view class="hero-d">配置后，所有导出图、文案、联系电话自动替换为你的公司信息</view>
+  </view>
+
+  <view class="lock-note" wx:if="{{bound && checking}}">正在读取公司配置...</view>
+  <!-- 读取失败与真的没权限是两件事：前者自己能解决（重新读取），后者才要找管理员 -->
+  <block wx:elif="{{permError}}">
+    <view class="lock-note warn">公司配置还没读到，暂时无法确认你能不能修改。本机资料仍可查看，恢复网络后重新读取。</view>
+    <view class="btn-ghost lock-retry" bindtap="refreshPerm" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="重新读取公司配置">重新读取</view>
+  </block>
+  <view class="lock-note" wx:elif="{{bound && !canEdit}}">公司信息由管理员统一维护，你当前只读。如需修改请联系公司管理员。</view>
+
+  <!-- 本机改动与云端的差额要说得见：pull() 会替用户把配置补传成全公司值，悄悄传上去没人知道 -->
+  <view class="cloud-tip" wx:if="{{cloudNotice}}">
+    <text class="ct-t">{{cloudNotice}}</text>
+    <text class="ct-a" wx:if="{{cloudRetry}}" bindtap="retryCloud" hover-class="ct-a-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="重试上传本机公司配置">重试</text>
+  </view>
+
+  <view class="card">
+    <view class="field">
+      <view class="label">公司简称（水印用）</view>
+      <input class="input" value="{{brand}}" placeholder="如：王师傅装修" maxlength="12" disabled="{{!canEdit}}" bindinput="onBrand" />
+    </view>
+    <view class="field">
+      <view class="label">公司全称</view>
+      <input class="input" value="{{company}}" placeholder="如：XX装修工程有限公司" maxlength="30" disabled="{{!canEdit}}" bindinput="onCompany" />
+    </view>
+    <view class="field">
+      <view class="label">客服电话</view>
+      <input class="input" type="text" value="{{phone}}" placeholder="手机/座机/400，可带横线" maxlength="15" disabled="{{!canEdit}}" bindinput="onPhone" />
+    </view>
+    <view class="field">
+      <view class="label">所在城市</view>
+      <input class="input" value="{{city}}" placeholder="如：西安" maxlength="10" disabled="{{!canEdit}}" bindinput="onCity" />
+    </view>
+    <view class="field">
+      <view class="label">Slogan（首页显示）</view>
+      <input class="input" value="{{slogan}}" placeholder="如：量房、报价、材料，一部手机算清楚" maxlength="20" disabled="{{!canEdit}}" bindinput="onSlogan" />
+    </view>
+  </view>
+
+  <!-- 品牌库的「本工地采用」标：只有这里填了的品牌才打标，不填就一个都不显示 -->
+  <view class="card">
+    <view class="field">
+      <view class="label">常用品牌（选填）</view>
+      <input class="input" value="{{brands}}" placeholder="如：日丰、津成、雨虹、立邦" maxlength="120" disabled="{{!canEdit}}" bindinput="onBrands" />
+    </view>
+    <view class="field-tip">用顿号或逗号分隔。填了的品牌会在「品牌参考」里打上「本工地采用」标，请按你实际用的填；留空则不打标。</view>
+  </view>
+
+  <!-- 业绩数字选填：不填则「关于我们」不展示，避免用编造的数字对业主宣传 -->
+  <view class="card">
+    <view class="field">
+      <view class="label">从业年限（选填）</view>
+      <input class="input" type="number" value="{{years}}" placeholder="如实填写，留空则不展示" maxlength="3" disabled="{{!canEdit}}" bindinput="onYears" />
+    </view>
+    <view class="field">
+      <view class="label">累计交付工地数（选填）</view>
+      <input class="input" type="number" value="{{projects}}" placeholder="如实填写，留空则不展示" maxlength="6" disabled="{{!canEdit}}" bindinput="onProjects" />
+    </view>
+    <view class="field">
+      <view class="label">中途增项（选填）</view>
+      <input class="input" value="{{addons}}" placeholder="如：0，留空则不展示" maxlength="4" disabled="{{!canEdit}}" bindinput="onAddons" />
+    </view>
+    <view class="field-tip">以上三项会展示在「关于我们」，请按实际情况填写；留空则页面不显示这一组数字。</view>
+  </view>
+
+  <!-- 「关于我们」正文：承诺类内容各家情况不同，留空即不展示那一栏 -->
+  <view class="card">
+    <view class="about-head" bindtap="toggleAbout" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="展开或收起关于我们内容设置">
+      <view class="about-t">「关于我们」内容</view>
+      <view class="about-arrow">{{aboutOpen ? '收起 ›' : '展开 ›'}}</view>
+    </view>
+    <view class="field-tip">这里填的文字会原样展示给业主。留空即不展示那一栏；涉及承诺的内容（自有班组、闭口价等）请按实际情况填写。报价单上的保修年限在「报价单模板」里单独填。</view>
+    <block wx:if="{{aboutOpen}}">
+      <view class="field">
+        <view class="label">公司简介</view>
+        <textarea class="input area" value="{{aboutIntro}}" placeholder="如：XX装饰，专注本地旧房翻新、老房改造" maxlength="200" auto-height disabled="{{!canEdit}}" bindinput="onAboutIntro" aria-label="公司简介" />
+      </view>
+      <view class="field">
+        <view class="label">核心优势</view>
+        <textarea class="input area" value="{{aboutAdv}}" placeholder="一行一条，标题|说明，如：进度可查|施工节点拍照留档" maxlength="600" auto-height disabled="{{!canEdit}}" bindinput="onAboutAdv" aria-label="核心优势，一行一条" />
+      </view>
+      <view class="field">
+        <view class="label">施工流程</view>
+        <textarea class="input area" value="{{aboutFlow}}" placeholder="一行一步，标题|说明，按施工顺序排列" maxlength="600" auto-height disabled="{{!canEdit}}" bindinput="onAboutFlow" aria-label="施工流程，一行一步" />
+      </view>
+      <view class="field">
+        <view class="label">质量保障</view>
+        <textarea class="input area" value="{{aboutQuality}}" placeholder="一行一条，标题|说明，如：材料验收|进场逐项核对" maxlength="600" auto-height disabled="{{!canEdit}}" bindinput="onAboutQuality" aria-label="质量保障，一行一条" />
+      </view>
+      <view class="field">
+        <view class="label">服务范围</view>
+        <textarea class="input area" value="{{aboutService}}" placeholder="如：市区及周边，旧房整体翻新、厨卫改造、水电改造" maxlength="120" auto-height disabled="{{!canEdit}}" bindinput="onAboutService" aria-label="服务范围" />
+      </view>
+      <view class="field">
+        <view class="label">营业时间</view>
+        <input class="input" value="{{aboutHours}}" placeholder="如：工作日8:00-19:00，留空则不展示" maxlength="30" disabled="{{!canEdit}}" bindinput="onAboutHours" />
+      </view>
+      <view class="field-tip">核心优势 / 施工流程 / 质量保障每行一条，用竖线分隔标题与说明，最多各 12 条；只写标题也可以。</view>
+    </block>
+  </view>
+
+  <!-- 预览 -->
+  <view class="card preview-card">
+    <view class="preview-t">预览效果</view>
+    <view class="preview-brand">{{brand || '公司简称'}}</view>
+    <view class="preview-slogan">{{slogan || '你的slogan'}}</view>
+    <view class="preview-phone">{{phone || '客服电话'}}</view>
+    <view class="preview-city" wx:if="{{city}}">{{city}}</view>
+  </view>
+
+  <view class="dirty-note" wx:if="{{dirty}}">有改动还没保存，点「保存信息」才会生效</view>
+  <view class="btn-primary" wx:if="{{canEdit}}" bindtap="save" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="保存公司资料">保存信息</view>
+  <view class="hint-tip">保存后，量房导出图、报价导出图、分享文案里的品牌名和电话会自动替换；若单独设置过「水印设置」，量房导出以水印设置为准。</view>
+</view>

@@ -1,0 +1,124 @@
+.page { padding: 24rpx 24rpx calc(60rpx + env(safe-area-inset-bottom)); background: var(--bg-primary); min-height: 100vh; }
+
+.head-card {
+  background: linear-gradient(160deg, var(--accent-color), var(--accent-bright));
+  border-radius: 24rpx; padding: 32rpx 28rpx; color: var(--on-accent);
+}
+.head-t { font-size: 38rpx; font-weight: 700; }
+.head-sub { font-size: 24rpx; opacity: 0.9; margin-top: 8rpx; }
+
+/* 与数据迁移的分工：首屏一条，点开就是迁移页 */
+.diff-card {
+  margin-top: 16rpx; padding: 20rpx 24rpx;
+  background: var(--bg-card); border-radius: 20rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04);
+}
+.diff-head { display: flex; align-items: center; }
+.diff-t { flex: 1; min-width: 0; font-size: 26rpx; font-weight: 600; color: var(--text-primary); }
+.diff-go { flex-shrink: 0; font-size: 24rpx; font-weight: 600; color: var(--accent-color); }
+.diff-d { margin-top: 8rpx; font-size: 24rpx; line-height: 1.6; color: var(--text-secondary); }
+.diff-hover { opacity: 0.88; }
+
+/* 当前状态卡 */
+.state-card {
+  background: var(--bg-card); border-radius: 20rpx;
+  padding: 24rpx 28rpx; margin-top: 16rpx;
+  display: flex; align-items: center;
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04);
+}
+.state-card.unbound { background: var(--accent-light); }
+.state-ic {
+  width: 56rpx; height: 56rpx; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-color), var(--accent-dark));
+  display: flex; align-items: center; justify-content: center;
+  margin-right: 20rpx; flex-shrink: 0;
+}
+.state-ic-img { width: 30rpx; height: 30rpx; }
+.state-t { font-size: 30rpx; font-weight: 600; color: var(--text-primary); }
+.state-d { font-size: 24rpx; color: var(--text-secondary); margin-top: 6rpx; }
+
+.sec-t { font-size: 26rpx; font-weight: 600; color: var(--text-primary); margin: 28rpx 4rpx 14rpx; }
+
+/* 换微信后暂停同步的提示 */
+.switch-warn {
+  font-size: 24rpx; line-height: 1.7; color: var(--accent-color);
+  background: var(--accent-light); border-radius: 16rpx;
+  padding: 20rpx 24rpx; margin-top: 16rpx;
+}
+
+/* 方式选择卡 */
+.opt-card {
+  background: var(--bg-card); border-radius: 20rpx;
+  padding: 24rpx; margin-bottom: 14rpx;
+  display: flex; align-items: center;
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04);
+}
+.opt-card.dim { opacity: 0.55; }
+.opt-radio {
+  width: 36rpx; height: 36rpx; border-radius: 50%;
+  border: 3rpx solid var(--border-color); margin-right: 20rpx;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.opt-radio.on { border-color: var(--accent-color); }
+.opt-dot {
+  width: 20rpx; height: 20rpx; border-radius: 50%;
+  background: var(--accent-color);
+}
+.opt-body { flex: 1; }
+.opt-t { font-size: 28rpx; font-weight: 600; color: var(--text-primary); }
+.opt-d { font-size: 24rpx; color: var(--text-secondary); margin-top: 6rpx; line-height: 1.5; }
+.tag {
+  font-size: 24rpx; color: var(--accent-color); font-weight: 600;
+  background: var(--accent-light); border-radius: 8rpx;
+  padding: 2rpx 10rpx; margin-left: 8rpx;
+  vertical-align: middle;
+}
+
+/* 输入区 */
+.form-card {
+  background: var(--bg-card); border-radius: 20rpx;
+  padding: 24rpx; margin-top: 16rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04);
+}
+.form-item { display: flex; align-items: center; padding: 8rpx 0 24rpx; }
+.form-label { width: 170rpx; font-size: 26rpx; color: var(--text-body); flex-shrink: 0; }
+.form-input {
+  flex: 1; font-size: 28rpx; color: var(--text-primary);
+  background: var(--bg-section); border-radius: 12rpx;
+  padding: 16rpx 20rpx;
+}
+
+.btn-primary { margin-top: 16rpx; }
+.btn-primary.disabled { opacity: 0.45; box-shadow: none; }
+.unbind-btn {
+  font-size: 26rpx; color: var(--text-secondary); text-align: center;
+  min-height: 88rpx; display: flex; align-items: center; justify-content: center;
+}
+
+.agree-row {
+  display: flex; align-items: flex-start;
+  font-size: 24rpx; color: var(--text-body); line-height: 1.6;
+}
+.agree-row checkbox { transform: scale(0.8); margin-right: 8rpx; flex-shrink: 0; }
+.agree-text { flex: 1; }
+/* 隐私政策是合规要求必须可达的入口；原先约 31rpx（320pt 屏上仅 13pt） */
+.privacy-link {
+  font-size: 24rpx; color: var(--accent-color);
+  margin-top: 12rpx; padding-left: 44rpx;
+  min-height: 76rpx; display: flex; align-items: center;
+}
+.note-delete {
+  color: var(--accent-color); font-size: 24rpx;
+  margin-top: 12rpx;
+  min-height: 88rpx; display: flex; align-items: center;
+}
+
+
+.note {
+  font-size: 24rpx; color: var(--text-secondary); line-height: 1.7;
+  background: var(--bg-card); border-radius: 16rpx;
+  padding: 20rpx 24rpx; margin-top: 20rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04);
+}
+.note-accent { color: var(--accent-color); }

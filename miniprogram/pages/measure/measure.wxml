@@ -1,0 +1,438 @@
+<page-meta page-style="{{themeStyle}}" />
+<import src="/common/project-not-found.wxml" />
+<template is="projectNotFound" wx:if="{{notFound}}" data="{{nfText: nfText, nfFresh: nfFresh}}" />
+<view class="page" wx:if="{{!notFound}}">
+  <view class="page-title">现场量房</view>
+  <view class="page-desc">记录房间尺寸、拍照、记问题</view>
+
+  <!-- 基本信息：有客户资料时默认收起，只留摘要，首屏先给房间 -->
+  <view class="card info-card">
+    <view class="info-head" bindtap="toggleInfo" hover-class="info-head-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="展开或收起客户信息">
+      <view class="info-main">
+        <view class="info-title">基本信息</view>
+        <view class="info-sum">{{name || '客户未填'}} · {{phone || '电话未填'}}</view>
+        <view class="info-sub">{{addr || '地址未填'}} · {{date}} {{time}}</view>
+      </view>
+      <view class="room-arrow">{{infoOpen ? '▾' : '▸'}}</view>
+    </view>
+    <block wx:if="{{infoOpen}}">
+      <view class="size-grid">
+        <view class="field">
+          <view class="label">客户称呼</view>
+          <input class="input" placeholder="如：张先生" value="{{name}}" bindinput="onName" />
+        </view>
+        <view class="field">
+          <view class="label">量房人</view>
+          <input class="input" placeholder="师傅/设计师" value="{{surveyor}}" bindinput="onSurveyor" />
+        </view>
+      </view>
+      <view class="field">
+        <view class="label">联系电话</view>
+        <input class="input" type="number" placeholder="客户手机号" value="{{phone}}" bindinput="onPhone" />
+      </view>
+      <view class="field">
+        <view class="label">小区/地址</view>
+        <input class="input" placeholder="如：XX小区X号楼X单元" value="{{addr}}" bindinput="onAddr" />
+      </view>
+      <view class="loc-row">
+        <view class="loc-info" wx:if="{{lat}}">{{locText}}</view>
+        <view class="loc-btn" bindtap="pickLocation" hover-class="loc-btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="打开地图选择小区位置">地图选点</view>
+      </view>
+      <view class="size-grid">
+        <view class="field">
+          <view class="label">量房日期</view>
+          <picker mode="date" value="{{date}}" bindchange="onDate">
+            <view class="picker">{{date}}</view>
+          </picker>
+        </view>
+        <view class="field">
+          <view class="label">时间</view>
+          <picker mode="time" value="{{time}}" bindchange="onTime">
+            <view class="picker">{{time}}</view>
+          </picker>
+        </view>
+      </view>
+      <view class="field">
+        <view class="label">户型（选后空列表可一键添加）</view>
+        <picker mode="selector" range="{{layoutTypes}}" value="{{layoutIdx}}" bindchange="onLayout">
+          <view class="picker">{{layout || '点击选择户型'}}</view>
+        </picker>
+      </view>
+    </block>
+  </view>
+
+  <!-- 房间明细：添加入口只保留底部「＋ 添加房间」，避免两套并存 -->
+  <view class="cat-title">
+    <text>房间明细</text>
+  </view>
+  <view class="room-progress" wx:if="{{incompleteRooms}}">
+    还有 {{incompleteRooms}} 间未完成尺寸，暂不计入汇总
+  </view>
+
+  <view class="card room-card {{item.photos.length ? 'has-photo' : ''}}" wx:for="{{rooms}}" wx:key="id">
+    <!-- 房间头：点击折叠/展开 -->
+    <view class="room-head" bindtap="toggleRoom" data-idx="{{index}}" hover-class="room-head-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="{{item.open ? '收起' : '展开'}}{{item.name || '本间'}}">
+      <view class="room-name">
+        {{item.name || '未命名'}}
+        <text class="room-area-mini" wx:if="{{item.valid}}">{{item.floorArea}}㎡</text>
+        <text class="room-area-mini pending" wx:else>待补尺寸</text>
+        <view class="room-photo-tag" wx:if="{{item.photos.length}}">
+          <image class="rpt-ic" src="/assets/ic-camera.png" mode="aspectFit" />
+          <text>{{item.photos.length}}</text>
+        </view>
+      </view>
+      <view class="room-actions">
+        <text class="room-sort {{index === 0 ? 'dim' : ''}}" catchtap="moveRoom" data-idx="{{index}}" data-dir="-1" aria-role="button" aria-label="上移{{item.name || '房间'}}">↑</text>
+        <text class="room-sort {{index === rooms.length - 1 ? 'dim' : ''}}" catchtap="moveRoom" data-idx="{{index}}" data-dir="1" aria-role="button" aria-label="下移{{item.name || '房间'}}">↓</text>
+        <view class="room-del" catchtap="delRoom" data-idx="{{index}}">删除</view>
+        <view class="room-arrow">{{item.open ? '▾' : '▸'}}</view>
+      </view>
+    </view>
+
+    <!-- 展开内容 -->
+    <block wx:if="{{item.open}}">
+      <view class="field">
+        <view class="label">房间类型</view>
+        <picker mode="selector" range="{{roomTypes}}" value="{{item.typeIndex}}" data-idx="{{index}}" bindchange="onRoomType">
+          <view class="picker">{{item.type}}</view>
+        </picker>
+        <input wx:if="{{item.type === '自定义'}}" class="input custom-name" value="{{item.custom}}" data-idx="{{index}}" bindinput="onCustomName" placeholder="自定义名称，如：储物间" />
+      </view>
+      <view class="room-grid">
+        <view class="field">
+          <view class="label">长(m)</view>
+          <input class="input" type="digit" value="{{item.l}}" data-idx="{{index}}" data-k="l" bindinput="onRoom" />
+          <view class="field-err" wx:if="{{item.errL}}">{{item.errL}}</view>
+        </view>
+        <view class="field">
+          <view class="label">宽(m)</view>
+          <input class="input" type="digit" value="{{item.w}}" data-idx="{{index}}" data-k="w" bindinput="onRoom" />
+          <view class="field-err" wx:if="{{item.errW}}">{{item.errW}}</view>
+        </view>
+        <view class="field">
+          <view class="label">层高(m)</view>
+          <input class="input" type="digit" value="{{item.h}}" data-idx="{{index}}" data-k="h" bindinput="onRoom" />
+          <view class="field-err" wx:if="{{item.errH}}">{{item.errH}}</view>
+        </view>
+      </view>
+      <view class="room-area" wx:if="{{item.valid}}">地面 {{item.floorArea}}㎡ · 计价墙面 {{item.wallArea}}㎡</view>
+      <view class="room-area warn" wx:else>{{item.statusText}}</view>
+
+      <!-- 问题与拆改：量房主力输入，默认展开 -->
+      <view class="sec-head" bindtap="toggleSection" data-idx="{{index}}" data-sec="issues" hover-class="sec-head-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="{{item.issuesOpen ? '收起' : '展开'}}问题与拆改">
+        <view class="sec-title">问题与拆改</view>
+        <view class="sec-meta">
+          <text wx:if="{{item.issues.length}}">{{item.issues.length}} 个问题</text>
+          <text wx:if="{{item.issues.length && item.demoCount}}"> · </text>
+          <text wx:if="{{item.demoCount}}">{{item.demoCount}} 项拆改</text>
+          <text wx:if="{{!item.issues.length && !item.demoCount}}">未记录</text>
+        </view>
+        <view class="sec-arrow">{{item.issuesOpen ? '▾' : '▸'}}</view>
+      </view>
+      <block wx:if="{{item.issuesOpen}}">
+      <view class="field">
+        <view class="label">现场问题（按房间类型匹配，可自定义）</view>
+        <view class="issue-row">
+          <view class="issue-chip {{opt.on?'on':''}}"
+                wx:for="{{item.issueChips}}" wx:for-item="opt" wx:for-index="oi" wx:key="text"
+                bindtap="toggleIssue" data-idx="{{index}}" data-issue="{{opt.text}}" hover-class="issue-chip-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="{{opt.text}}{{opt.on?'，已记录，点击取消':'，点击记录'}}"><text class="chip-ck" wx:if="{{opt.on}}">✓</text>{{opt.text}}</view>
+          <view class="issue-chip issue-add" bindtap="addCustomIssue" data-idx="{{index}}" hover-class="issue-chip-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="添加自定义现场问题">＋ 自定义</view>
+        </view>
+      </view>
+
+      <view class="field">
+        <view class="label">拆改清单（勾选后按价目计价）</view>
+        <view class="issue-row">
+          <view class="issue-chip {{opt.on?'on':''}}"
+                wx:for="{{item.demoChips}}" wx:for-item="opt" wx:for-index="di" wx:key="k"
+                bindtap="toggleDemoPart" data-idx="{{index}}" data-k="{{opt.k}}" hover-class="issue-chip-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="{{opt.label}}{{opt.on?'，已计入拆改，点击取消':'，点击计入拆改'}}">
+            <text class="chip-ck" wx:if="{{opt.on}}">✓</text>{{opt.label}}</view>
+        </view>
+        <view class="demo-hint">按房间尺寸自动计价；这里只补拆隔墙、旧橱柜这类要手量的数量</view>
+        <view class="demo-list" wx:if="{{item.demoRows.length}}">
+          <view class="demo-line" wx:for="{{item.demoRows}}" wx:for-item="row" wx:for-index="ri" wx:key="k">
+            <text class="demo-name">{{row.label}}</text>
+            <input class="demo-qty" type="digit" value="{{row.qty}}" placeholder="0" data-idx="{{index}}" data-k="{{row.k}}" bindinput="onDemoQty" />
+            <text class="demo-unit">{{row.unit}}</text>
+          </view>
+        </view>
+      </view>
+      </block>
+
+      <!-- 做法与更换：默认值的场景多，收起后给一行摘要 -->
+      <view class="sec-head" wx:if="{{item.finishOpts || item.repChips.length || item.devChips.length}}" bindtap="toggleSection" data-idx="{{index}}" data-sec="finish" hover-class="sec-head-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="{{item.finishOpen ? '收起' : '展开'}}做法与更换">
+        <view class="sec-title">做法与更换</view>
+        <view class="sec-meta">{{item.finishSummary}}</view>
+        <view class="sec-arrow">{{item.finishOpen ? '▾' : '▸'}}</view>
+      </view>
+      <block wx:if="{{item.finishOpen}}">
+      <!-- 做法：只记客户选什么，单价仍走价目表 -->
+      <view class="field" wx:if="{{item.finishOpts}}">
+        <view class="label">地面做法</view>
+        <view class="issue-row">
+          <view class="issue-chip {{opt.on?'on':''}}"
+                wx:for="{{item.finishOpts.floor}}" wx:for-item="opt" wx:for-index="fi" wx:key="k"
+                bindtap="setFloorFinish" data-idx="{{index}}" data-k="{{opt.k}}" hover-class="issue-chip-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="地面做法{{opt.label}}{{opt.on?'，已选，点击取消':'，点击选用'}}">
+            <text class="chip-ck" wx:if="{{opt.on}}">✓</text>{{opt.label}}</view>
+        </view>
+        <block wx:if="{{item.jointOpts && item.jointOpts.length}}">
+          <view class="label label-sub">砖缝处理</view>
+          <view class="issue-row">
+            <view class="issue-chip {{opt.on?'on':''}}"
+                  wx:for="{{item.jointOpts}}" wx:for-item="opt" wx:for-index="ji" wx:key="k"
+                  bindtap="setJoint" data-idx="{{index}}" data-k="{{opt.k}}" hover-class="issue-chip-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="砖缝{{opt.label}}{{opt.on?'，已选，点击取消':'，点击选用'}}">
+              <text class="chip-ck" wx:if="{{opt.on}}">✓</text>{{opt.label}}</view>
+          </view>
+          <view class="demo-hint">填缝是默认口径；选美缝后按该空间贴砖的墙面＋地面计，报价里不再重复收瓷砖填缝剂。</view>
+        </block>
+        <view class="label label-sub">墙面做法</view>
+        <view class="issue-row">
+          <view class="issue-chip {{opt.on?'on':''}}"
+                wx:for="{{item.finishOpts.wall}}" wx:for-item="opt" wx:for-index="wi" wx:key="k"
+                bindtap="setWallFinish" data-idx="{{index}}" data-k="{{opt.k}}" hover-class="issue-chip-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="墙面做法{{opt.label}}{{opt.on?'，已选，点击取消':'，点击选用'}}">
+            <text class="chip-ck" wx:if="{{opt.on}}">✓</text>{{opt.label}}</view>
+        </view>
+        <block wx:if="{{item.repairSupported}}">
+          <view class="label label-sub">墙面局部修补</view>
+          <view class="issue-row">
+            <view class="issue-chip {{item.repairOn?'on':''}}"
+                  bindtap="toggleRepair" data-idx="{{index}}" hover-class="issue-chip-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="局部修补刷乳胶漆{{item.repairOn?'，已选，点击取消':'，点击选用'}}">
+              <text class="chip-ck" wx:if="{{item.repairOn}}">✓</text>局部修补刷乳胶漆</view>
+          </view>
+        </block>
+        <view class="demo-hint">点选才计价：不选＝不动；厨卫通常选贴砖，阳台墙面贴砖和乳胶漆二选一，再点一次取消。贴砖地面在上方选填缝或美缝；局部修补不勾选不出。</view>
+      </view>
+
+      <!-- 更换项：勾选＝我方报价，不选＝业主自购；选中后才展开数量/尺寸 -->
+      <view class="field" wx:if="{{item.repChips.length}}">
+        <view class="label">更换项（勾选＝我方报价，不选＝业主自购）</view>
+        <view class="issue-row">
+          <view class="issue-chip {{opt.on?'on':''}}"
+                wx:for="{{item.repChips}}" wx:for-item="opt" wx:for-index="rc" wx:key="k"
+                bindtap="toggleRepItem" data-idx="{{index}}" data-k="{{opt.k}}" hover-class="issue-chip-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="{{opt.label}}{{opt.on?'，已登记更换，点击取消':'，点击登记更换'}}">
+            <text class="chip-ck" wx:if="{{opt.on}}">✓</text>{{opt.label}}</view>
+        </view>
+        <view class="rep-list" wx:if="{{item.repRows.length}}">
+          <block wx:for="{{item.repRows}}" wx:for-item="row" wx:for-index="qi" wx:key="k">
+            <!-- 门：门型一行，数量与甲供/含报价一行 -->
+            <block wx:if="{{row.k === 'door'}}">
+              <view class="rep-line rep-line-door">
+                <text class="rep-name">门</text>
+                <view class="door-types">
+                  <view class="door-type {{opt.on?'on':''}}" wx:for="{{row.doorOpts}}" wx:for-item="opt" wx:for-index="di" wx:key="k"
+                        data-idx="{{index}}" data-t="{{opt.k}}" bindtap="setDoorType">{{opt.label}}</view>
+                </view>
+              </view>
+              <view class="rep-line">
+                <text class="rep-name">数量</text>
+                <input class="rep-qty" type="digit" value="{{row.qty}}" placeholder="0"
+                       data-idx="{{index}}" data-k="door" bindinput="onRepQty" />
+                <text class="rep-unit">{{row.unit}}</text>
+              </view>
+            </block>
+            <view class="rep-line" wx:else>
+              <text class="rep-name">{{row.label}}</text>
+              <!-- 窗：面积由下面的逐扇尺寸汇总，不再手填 -->
+              <block wx:if="{{row.k === 'window'}}">
+                <text class="rep-val">{{row.valText}}</text>
+              </block>
+              <block wx:else>
+                <input class="rep-qty" type="digit" value="{{row.qty}}" placeholder="0"
+                       data-idx="{{index}}" data-k="{{row.k}}" bindinput="onRepQty" />
+                <text class="rep-unit">{{row.unit}}</text>
+              </block>
+            </view>
+            <!-- 窗户逐扇录尺寸：每间都可能有多扇，宽×高自动汇总面积 -->
+            <view class="win-box" wx:if="{{row.k === 'window'}}">
+              <view class="win-line" wx:for="{{row.winList}}" wx:for-item="win" wx:for-index="wi" wx:key="i">
+                <text class="win-name">窗 {{wi + 1}}</text>
+                <input class="win-input" type="digit" value="{{win.w}}" placeholder="宽"
+                       data-idx="{{index}}" data-i="{{wi}}" data-f="w" bindinput="onWinDim" />
+                <text class="win-times">×</text>
+                <input class="win-input" type="digit" value="{{win.h}}" placeholder="高"
+                       data-idx="{{index}}" data-i="{{wi}}" data-f="h" bindinput="onWinDim" />
+                <text class="win-unit">m</text>
+                <text class="win-area">{{win.area ? win.area + '㎡' : '—'}}</text>
+                <text class="win-del" data-idx="{{index}}" data-i="{{wi}}" bindtap="delWindow">✕</text>
+              </view>
+              <view class="win-add" data-idx="{{index}}" bindtap="addWindow">＋ 添加窗户</view>
+              <!-- 老项目只记过整间面积：仍可改，补录尺寸后自动切换为逐扇汇总 -->
+              <view class="win-legacy" wx:if="{{row.winLegacy}}">
+                <text class="win-legacy-k">旧记录窗面积</text>
+                <input class="rep-qty" type="digit" value="{{row.qty}}" data-idx="{{index}}" data-k="window" bindinput="onRepQty" />
+                <text class="rep-unit">㎡</text>
+              </view>
+              <view class="win-tip">{{row.winTip}}</view>
+            </view>
+          </block>
+        </view>
+        <view class="rep-hint">选中即按我方报价计入：门先选型再填数量，窗按每间扇数填宽×高</view>
+        <view class="rep-hint" wx:if="{{item.isKitchen}}">橱柜按延米计入全包，单价取「我的 → 报价口径」</view>
+      </view>
+
+      <!-- 设备：勾选＝我方报价，不选＝业主自购；现场只记数量，单价走报价口径 -->
+      <view class="field" wx:if="{{item.devChips.length}}">
+        <view class="label">设备（勾选＝我方报价，不选＝业主自购）</view>
+        <view class="issue-row">
+          <view class="issue-chip {{opt.on?'on':''}}"
+                wx:for="{{item.devChips}}" wx:for-item="opt" wx:for-index="dv" wx:key="k"
+                bindtap="toggleDevice" data-idx="{{index}}" data-k="{{opt.k}}" hover-class="issue-chip-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="{{opt.label}}{{opt.on?'，已登记设备，点击取消':'，点击登记设备'}}">
+            <text class="chip-ck" wx:if="{{opt.on}}">✓</text>{{opt.label}}</view>
+        </view>
+        <view class="dev-list" wx:if="{{item.devRows.length}}">
+          <view class="dev-line" wx:for="{{item.devRows}}" wx:for-item="row" wx:key="k">
+            <view class="dev-head">
+              <text class="dev-name">{{row.label}}</text>
+            </view>
+            <view class="dev-inputs">
+              <input class="dev-qty" type="digit" value="{{row.qty}}" placeholder="数量"
+                     data-idx="{{index}}" data-k="{{row.k}}" bindinput="onDeviceQty" />
+              <text class="rep-unit">{{row.unit}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="rep-hint">单价按「我的 → 报价口径」统一计算，报价卡里可按项目微调；改了单价回量房页不会覆盖。</view>
+      </view>
+      </block>
+
+      <!-- 备注与照片：现场留档，默认展开 -->
+      <view class="sec-head" bindtap="toggleSection" data-idx="{{index}}" data-sec="media" hover-class="sec-head-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="{{item.mediaOpen ? '收起' : '展开'}}备注与照片">
+        <view class="sec-title">备注与照片</view>
+        <view class="sec-meta">{{item.photos.length ? item.photos.length + ' 张照片' : '未拍照片'}}{{item.note ? ' · 有备注' : ''}}</view>
+        <view class="sec-arrow">{{item.mediaOpen ? '▾' : '▸'}}</view>
+      </view>
+      <block wx:if="{{item.mediaOpen}}">
+      <view class="field">
+        <view class="label">备注</view>
+        <view class="note-row">
+          <input class="input note-input" value="{{item.note}}" data-idx="{{index}}" bindinput="onNote" placeholder="梁/柱/管位/问题" />
+        </view>
+      </view>
+      <view class="field">
+        <view class="label-row">
+          <view class="label">现场照片（最多9张）</view>
+          <view class="label-act" wx:if="{{item.photos.length}}" catchtap="saveRoomPhotos" data-idx="{{index}}" aria-role="button" aria-label="把本间照片存到手机相册">存本间到手机</view>
+        </view>
+        <view class="photos">
+          <view class="photo" wx:for="{{item.photos}}" wx:for-item="p" wx:for-index="pi" wx:key="*this">
+            <image src="{{useLocal && localMap[p] ? localMap[p] : p}}" mode="aspectFill" class="photo-img" binderror="onImgError" data-p="{{useLocal && localMap[p] ? localMap[p] : p}}" data-idx="{{index}}" bindtap="previewPhoto" bindlongpress="onPhotoMenu"></image>
+            <view class="photo-del" catchtap="delPhoto" data-idx="{{index}}" data-pi="{{pi}}">×</view>
+          </view>
+          <view class="photo-add" bindtap="addPhoto" data-idx="{{index}}" data-src="camera">
+            <image class="pa-ic" src="/assets/ic-camera.png" mode="aspectFit"></image>
+            <text>拍照</text>
+          </view>
+          <view class="photo-add" bindtap="addPhoto" data-idx="{{index}}" data-src="album">
+            <image class="pa-ic" src="/assets/ic-album.png" mode="aspectFit"></image>
+            <text>相册</text>
+          </view>
+        </view>
+      </view>
+      </block>
+
+      <!-- 房间末尾的收起入口：填完不用滚回顶部 -->
+      <view class="room-done" bindtap="toggleRoom" data-idx="{{index}}" hover-class="room-done-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="完成并收起{{item.name || '本间'}}">
+        <text>完成 · 收起本间</text>
+        <text class="room-done-arrow" aria-hidden="true">▴</text>
+      </view>
+    </block>
+  </view>
+
+  <view class="add-btn" bindtap="addRoom">＋ 添加房间</view>
+  <view class="preset-btn" wx:if="{{rooms.length===0 && layout}}" bindtap="applyPresetBtn">按{{layout}}户型一键添加房间</view>
+
+  <!-- 汇总 -->
+  <view class="card summary">
+    <view class="sum-t">本套汇总</view>
+    <view class="sum-row">
+      <view class="sum-i"><view class="num">{{sumRooms}}</view><view class="lbl">已完成</view></view>
+      <view class="sum-i"><view class="num">{{sumFloor}}</view><view class="lbl">地面㎡</view></view>
+      <view class="sum-i"><view class="num">{{sumWall}}</view><view class="lbl">计价墙面㎡</view></view>
+    </view>
+    <view class="sum-hint">墙面按计价口径：厨卫阳周长×2.4，干区地面×3；层高仅作记录。</view>
+    <view class="sum-note" wx:if="{{demoCount || repCount}}">拆改 {{demoCount}} 项<text wx:if="{{repCount}}"> · 更换 {{repCount}} 项</text></view>
+    <view class="sum-note" wx:if="{{incompleteRooms}}">共 {{totalRooms}} 间，{{incompleteRooms}} 间未完成，未计入合计</view>
+    <view class="sum-save">{{saveStateText}}</view>
+  </view>
+
+  <!-- 隐藏导出画布（高度按内容动态计算） -->
+  <canvas canvas-id="exportCanvas" style="width:750px;height:{{exportH || 1200}}px;position:fixed;left:-9999px;top:0;"></canvas>
+  <canvas canvas-id="photoMarkCanvas" style="width:{{wmCanvasW}}px;height:{{wmCanvasH}}px;position:fixed;left:-9999px;top:0;"></canvas>
+</view>
+
+<!-- 底部操作栏 -->
+<view class="action-bar action-bar--even" wx:if="{{!notFound}}">
+  <view class="ab-primary" bindtap="goQuote" hover-class="ab-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="用当前量房数据生成装修报价">
+    <text>装修报价</text>
+    <text class="ab-arrow" aria-hidden="true">›</text>
+  </view>
+  <view class="ab-icon" bindtap="goMaterial" hover-class="ab-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="用当前量房数据测算材料">
+    <text>材料测算</text>
+  </view>
+  <view class="ab-icon" bindtap="openMore" hover-class="ab-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="更多操作：存入项目、导出图片、复制清单、发圈文案、装修项目、清空当前">
+    <text>更多操作</text>
+  </view>
+</view>
+
+<!-- 拍后确认：水印已写进照片，可当场换样式 -->
+<view class="photo-confirm above-bar" wx:if="{{wmBar.visible}}">
+  <view class="pc-head">
+    <view class="pc-status"><text class="pc-dot"></text>已加水印{{wmBar.count > 1 ? ' · ' + wmBar.count + ' 张' : ''}}</view>
+    <view class="pc-link" catchtap="openWmPhoto" aria-role="button" aria-label="查看刚拍的照片">查看大图</view>
+  </view>
+  <view class="pc-row">
+    <view class="pc-chip {{wmBar.style === item.key ? 'on' : ''}}" wx:for="{{wmStyles}}" wx:key="key" data-s="{{item.key}}" catchtap="changeWmStyle" aria-role="button" aria-label="改为{{item.name}}水印">{{item.name}}</view>
+    <view class="pc-chip save" catchtap="saveWmBatch" aria-role="button" aria-label="把这批照片存到手机相册">存到手机</view>
+    <view class="pc-close" catchtap="closeWmBar" aria-role="button" aria-label="关闭水印提示">✕</view>
+  </view>
+</view>
+
+<!-- 对外分享文案：默认脱敏，可预览编辑 -->
+<view class="post-mask" wx:if="{{postModal}}" bindtap="closePostModal">
+  <view class="post-sheet" catchtap="noop">
+    <view class="post-head">
+      <text class="post-title">分享文案</text>
+      <text class="post-close" bindtap="closePostModal">×</text>
+    </view>
+    <view class="post-privacy">
+      <switch checked="{{postPrivate}}" color="{{themeAccent}}" bindchange="onPostPrivacy" />
+      <view class="post-privacy-text">
+        <view class="pp-title">包含客户信息和详细地址</view>
+        <view class="pp-desc">默认关闭，仅客户授权后临时开启；关闭时只保留城市。</view>
+      </view>
+    </view>
+    <view class="post-tabs">
+      <view class="post-tab {{postVersion === 'short' ? 'on' : ''}}" bindtap="setPostVersion" data-version="short">朋友圈/小红书</view>
+      <view class="post-tab {{postVersion === 'long' ? 'on' : ''}}" bindtap="setPostVersion" data-version="long">公众号</view>
+    </view>
+    <textarea class="post-textarea" value="{{postText}}" bindinput="onPostEdit" maxlength="-1" auto-height="{{false}}" />
+    <view class="post-tip">发送前请再检查一遍，文案可直接编辑。</view>
+    <view class="post-actions">
+      <view class="post-btn ghost" bindtap="closePostModal">关闭</view>
+      <view class="post-btn primary" bindtap="copyPostText">复制文案</view>
+    </view>
+  </view>
+</view>
+
+<!-- 导出量房图：默认脱敏，客户授权后才出完整版 -->
+<view class="post-mask" wx:if="{{exportModal}}" bindtap="closeExportModal">
+  <view class="post-sheet" catchtap="noop">
+    <view class="post-head">
+      <text class="post-title">导出量房图</text>
+      <text class="post-close" bindtap="closeExportModal">×</text>
+    </view>
+    <view class="post-privacy">
+      <switch checked="{{exportPrivate}}" color="{{themeAccent}}" bindchange="onExportPrivacy" />
+      <view class="post-privacy-text">
+        <view class="pp-title">包含客户信息和照片地点</view>
+        <view class="pp-desc">默认关闭：隐藏客户姓名、地址、电话与照片地点；仅客户授权后临时开启。</view>
+      </view>
+    </view>
+    <view class="post-tip" wx:if="{{incompleteRooms}}">还有 {{incompleteRooms}} 间房未填完整尺寸，图中标注且不计入汇总。</view>
+    <view class="post-tip">生成后保存到相册，对外发送前请再检查一遍。</view>
+    <view class="post-actions">
+      <view class="post-btn ghost" bindtap="closeExportModal">取消</view>
+      <view class="post-btn primary" bindtap="confirmExportImage">生成并保存</view>
+    </view>
+  </view>
+</view>

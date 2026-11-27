@@ -1,0 +1,19 @@
+<view class="tabbar" wx:if="{{!hidden}}" style="{{barStyle}}">
+  <view
+    class="tb-item {{selected === index ? 'on' : ''}}"
+    wx:for="{{list}}"
+    wx:key="pagePath"
+    bindtap="onTap"
+    data-index="{{index}}"
+    style="color:{{selected === index ? tabOn : tabIcon}};"
+    aria-role="tab"
+    aria-label="{{item.text}}"
+    aria-selected="{{selected === index}}"
+    hover-class="tb-hover"
+    hover-start-time="20"
+    hover-stay-time="80"
+  >
+    <image class="tb-ic" src="{{selected === index ? item.iconActive : item.icon}}" mode="aspectFit" aria-hidden="true" />
+    <view class="tb-txt">{{item.text}}</view>
+  </view>
+</view>

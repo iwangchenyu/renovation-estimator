@@ -1,0 +1,33 @@
+/* 颜色与图标都由 theme.js 按当前主题写入 inline style：
+   底色 / 边框走根节点，文字色走每个 tab 项，这里不再硬编码任何主题色 */
+.tabbar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  border-top: 1px solid transparent;
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 100;
+}
+
+/* 320pt 窄屏下 rpx 整体缩水：96rpx→41px、20rpx→8.5px、44rpx→18.8px，
+   低于 44px 热区与可读字号，这里按 375 基准兜底，≥375 机型取值不变 */
+.tb-item {
+  flex: 1;
+  height: 96rpx;
+  height: max(96rpx, 44px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 20rpx;
+  font-size: max(20rpx, 10px);
+  line-height: 1;
+  transition: opacity 0.15s;
+}
+.tb-item.tb-hover { opacity: 0.6; }
+
+.tb-ic {
+  width: 44rpx; height: 44rpx;
+  width: max(44rpx, 22px); height: max(44rpx, 22px);
+  margin-bottom: 6rpx;
+}

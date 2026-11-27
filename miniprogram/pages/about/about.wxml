@@ -1,0 +1,72 @@
+<page-meta page-style="{{themeStyle}}" />
+<view class="page">
+  <view class="hero">
+    <image class="logo" src="/assets/logo.png" mode="aspectFit"></image>
+    <view class="name">{{brand || "装修公司"}}</view>
+    <view class="slogan">{{slogan}}</view>
+  </view>
+
+  <view class="content">
+    <!-- 我们是谁：正文与业绩数字都来自「公司信息」，没填就整块不展示 -->
+    <view class="card" wx:if="{{hasIntro || hasStats}}">
+      <view class="section-t">我们是谁</view>
+      <view class="p" wx:if="{{hasIntro}}">{{intro}}</view>
+      <view class="meta-row" wx:if="{{hasStats}}">
+        <view class="meta-item" wx:if="{{stats.years}}"><view class="meta-num">{{stats.years}}+</view><view class="meta-label">年施工经验</view></view>
+        <view class="meta-item" wx:if="{{stats.projects}}"><view class="meta-num">{{stats.projects}}+</view><view class="meta-label">交付工地</view></view>
+        <view class="meta-item" wx:if="{{stats.addons}}"><view class="meta-num">{{stats.addons}}</view><view class="meta-label">中途增项</view></view>
+      </view>
+    </view>
+
+    <!-- 核心优势 -->
+    <block wx:if="{{hasAdv}}">
+      <view class="section-t">核心优势</view>
+      <view class="adv-grid">
+        <view class="adv-item" wx:for="{{adv}}" wx:key="t">
+          <image class="adv-ic-img" src="{{item.icon}}" mode="aspectFit" />
+          <view class="adv-t">{{item.t}}</view>
+          <view class="adv-d">{{item.d}}</view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 施工流程 -->
+    <block wx:if="{{hasFlow}}">
+      <view class="section-t">施工流程</view>
+      <view class="card">
+        <view class="flow-step" wx:for="{{flow}}" wx:key="t">
+          <view class="fs-num">{{index + 1}}</view>
+          <view class="fs-body"><view class="fs-t">{{item.t}}</view><view class="fs-d" wx:if="{{item.d}}">{{item.d}}</view></view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 质量保障 -->
+    <block wx:if="{{hasQuality}}">
+      <view class="section-t">质量保障</view>
+      <view class="card">
+        <view class="q-item" wx:for="{{quality}}" wx:key="t">
+          <image class="q-ic-img" src="{{item.icon}}" mode="aspectFit" />
+          <view class="q-body"><view class="q-t">{{item.t}}</view><view class="q-d" wx:if="{{item.d}}">{{item.d}}</view></view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 服务范围 -->
+    <view class="card" wx:if="{{hasService}}">
+      <view class="section-t">服务范围</view>
+      <view class="p">{{service}}</view>
+    </view>
+
+    <!-- 联系我们 -->
+    <view class="card contact">
+      <view class="section-t">联系我们</view>
+      <view class="phone" bindtap="callPhone">{{phoneFmt}}</view>
+      <view class="hint">点击直接拨打{{hasHours ? ' · ' + hours : ''}}</view>
+    </view>
+
+    <view class="feedback-link" bindtap="feedback">意见反馈</view>
+    <view class="privacy-link" bindtap="goPrivacy">隐私政策</view>
+    <view class="edit-link" wx:if="{{!isOwner}}" bindtap="goCompany">以上内容可在「公司信息」里修改</view>
+  </view>
+</view>

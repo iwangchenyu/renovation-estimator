@@ -1,0 +1,658 @@
+<page-meta page-style="{{themeStyle}}" />
+<import src="/common/project-not-found.wxml" />
+<template is="projectNotFound" wx:if="{{notFound}}" data="{{nfText: nfText, nfFresh: nfFresh}}" />
+<template name="waterPoints">
+  <view class="mat-line" wx:for="{{water}}" wx:for-item="w" wx:key="k">
+    <view class="mat-line-h">
+      <text class="mat-name">{{w.label}}</text>
+      <text class="mat-small">按实际点位</text>
+    </view>
+    <view class="mat-inputs">
+      <input class="mat-i" type="digit" placeholder="点位数" value="{{w.qty}}" data-g="water" data-k="{{w.k}}" data-f="qty" bindinput="onMatNum" />
+      <text class="mat-unit">点</text>
+      <text class="mat-x">×</text>
+      <input class="mat-i" type="digit" placeholder="单价" value="{{w.price}}" data-g="water" data-k="{{w.k}}" data-f="price" bindinput="onMatNum" />
+      <text class="mat-unit">元/点</text>
+    </view>
+  </view>
+</template>
+
+<view class="page" wx:if="{{!notFound && !showResult}}">
+  <view class="page-title">装修报价</view>
+  <view class="page-desc">{{measureReady ? '已带入量房数据，只需确认承包方式与水电点位' : '输入面积，快速估算半包/全包预算'}}</view>
+
+  <!-- 量房数据已齐：范围与面积收成两行摘要，避免重复填已经量过的内容 -->
+  <view class="card handoff-card" wx:if="{{measureReady && scope==='whole'}}">
+    <view class="handoff-row">
+      <text class="handoff-k">装修范围</text>
+      <text class="handoff-v">整体装修</text>
+      <text class="handoff-link" bindtap="setScope" data-v="local" hover-class="mat-pick-hover" hover-start-time="20" hover-stay-time="80">改局部 ›</text>
+    </view>
+    <view class="handoff-row">
+      <text class="handoff-k">面积</text>
+      <text class="handoff-v">量房 {{records.length}} 间 · 套内 {{measureInner}}㎡ · 卫 {{bathCount}}</text>
+      <text class="handoff-link" wx:if="{{areaFromMeasure}}" bindtap="switchAreaManual" hover-class="mat-pick-hover" hover-start-time="20" hover-stay-time="80">手动改 ›</text>
+      <text class="handoff-link" wx:else bindtap="switchAreaMeasure" hover-class="mat-pick-hover" hover-start-time="20" hover-stay-time="80">用量房面积 ›</text>
+    </view>
+  </view>
+
+  <!-- 范围选择 -->
+  <view class="card" wx:if="{{!measureReady || scope!=='whole'}}">
+    <view class="label">选择翻新范围</view>
+    <view class="scope-row">
+      <view class="scope-card {{scope==='whole'?'on':''}}" bindtap="setScope" data-v="whole">
+        <view class="scope-t">整体装修</view>
+        <view class="scope-d">整屋重装，按建面或空间面积估算</view>
+      </view>
+      <view class="scope-card {{scope==='local'?'on':''}}" bindtap="setScope" data-v="local">
+        <view class="scope-t">局部翻新</view>
+        <view class="scope-d">按空间选局部翻新，厨房/卫浴/墙面/地面</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 第二步：先定面积口径，整体按建面或空间精算 -->
+  <block wx:if="{{scope==='whole'}}">
+    <!-- 面积已从量房带入：摘要行已展示，只有手动改或无量房数据时才展开录入 -->
+    <view class="card" wx:if="{{!measureReady || !areaFromMeasure}}">
+      <view class="label">面积录入方式</view>
+      <!-- 有量房记录时面积口径锁定为量房，只读展示来源，避免和逐间记录脱钩 -->
+      <block wx:if="{{areaFromMeasure}}">
+        <view class="lc-tip">面积来源：量房记录（套内 {{measureInner}}㎡ · 建面约 {{measureBuild}}㎡），逐间尺寸见下方量房记录。</view>
+        <view class="auto-btn" bindtap="switchAreaManual">改为手动录入 ›</view>
+      </block>
+      <block wx:else>
+        <view class="chips">
+          <view class="chip {{whInput==='build'?'on':''}}" bindtap="setWhInput" data-v="build">按建筑面积</view>
+          <view class="chip {{whInput==='detail'?'on':''}}" bindtap="setWhInput" data-v="detail">按空间面积精算</view>
+        </view>
+        <block wx:if="{{whInput==='build'}}">
+          <view class="label mt">房屋建筑面积(㎡)</view>
+          <view class="stepper">
+            <view class="step {{whArea <= 20 ? 'dim' : ''}}" bindtap="decArea">-</view>
+            <input class="step-val" type="number" value="{{whArea}}" bindinput="onArea" bindblur="onAreaBlur" />
+            <view class="step {{whArea >= 300 ? 'dim' : ''}}" bindtap="incArea">+</view>
+          </view>
+          <view class="lc-tip">面积上限 300㎡，超出请按空间分别估算。</view>
+          <view class="auto-btn" bindtap="autoFillAreas">自动按比例填空间面积 ›</view>
+        </block>
+        <block wx:else>
+          <view class="mini-grid">
+            <view class="mini-f">厨房<input type="number" placeholder="㎡" data-k="k" value="{{detailAreas.k}}" bindinput="onDetailArea" bindblur="onDetailAreaBlur" /></view>
+            <view class="mini-f">卫生间<input type="number" placeholder="㎡" data-k="b" value="{{detailAreas.b}}" bindinput="onDetailArea" bindblur="onDetailAreaBlur" /></view>
+            <view class="mini-f">客卧地面<input type="number" placeholder="㎡" data-k="l" value="{{detailAreas.l}}" bindinput="onDetailArea" bindblur="onDetailAreaBlur" /></view>
+            <view class="mini-f">阳台<input type="number" placeholder="㎡" data-k="bal" value="{{detailAreas.bal}}" bindinput="onDetailArea" bindblur="onDetailAreaBlur" /></view>
+          </view>
+        </block>
+        <!-- 有量房却选手动：明确告知不再使用逐间面积，并给回退入口 -->
+        <block wx:if="{{hasMeasure}}">
+          <view class="lc-tip">手动录入不使用量房逐间面积，按所填口径估算。</view>
+          <view class="auto-btn" bindtap="switchAreaMeasure">改回量房面积 ›</view>
+        </block>
+      </block>
+      <view class="label mt">卫生间数量</view>
+      <view class="stepper">
+        <view class="step {{bathCount <= 1 ? 'dim' : ''}}" bindtap="decBath">-</view>
+        <input class="step-val" type="number" value="{{bathCount}}" bindinput="onBath" />
+        <view class="step {{bathCount >= 3 ? 'dim' : ''}}" bindtap="incBath">+</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 整体面板 -->
+  <block wx:if="{{scope==='whole'}}">
+    <view class="card">
+      <view class="label">房屋类型</view>
+      <view class="chips">
+        <view class="chip {{whHouse==='old'?'on':''}}" bindtap="setWhHouse" data-v="old">旧房翻新</view>
+        <view class="chip {{whHouse==='new'?'on':''}}" bindtap="setWhHouse" data-v="new">新房装修</view>
+      </view>
+      <block wx:if="{{whHouse==='old'}}">
+        <view class="label-row mt">
+          <text class="label">{{measureReady ? '拆除项目（量房已带出）' : '拆除项目（勾选后按面积带出数量，可改）'}}</text>
+          <text class="handoff-link" wx:if="{{measureReady && whDemoRows.length}}" bindtap="toggleWhDemoEdit" hover-class="mat-pick-hover" hover-start-time="20" hover-stay-time="80">{{whDemoEdit ? '收起 ▴' : '调整 ▾'}}</text>
+        </view>
+        <view class="chips" wx:if="{{!measureReady || whDemoEdit || !whDemoRows.length}}">
+          <view class="chip {{c.on?'on':''}}" wx:for="{{whDemoChips}}" wx:for-item="c" wx:key="k"
+            data-k="{{c.k}}" bindtap="toggleWhDemo" hover-class="mat-pick-hover" hover-start-time="20" hover-stay-time="80"
+            aria-role="button" aria-label="{{c.label}}{{c.on?'已计入拆除，点击取消':'未计入拆除，点击加入'}}">{{c.label}}</view>
+        </view>
+        <view class="wh-demo-list" wx:if="{{whDemoRows.length}}">
+          <view class="wh-demo-row" wx:for="{{whDemoRows}}" wx:for-item="r" wx:key="k">
+            <view class="wh-demo-info">
+              <view class="wh-demo-title">
+                <text class="wh-demo-name">{{r.label}}</text>
+                <text class="wh-demo-tag" wx:if="{{r.manual}}">手改</text>
+                <text class="wh-demo-reset" wx:if="{{r.manual}}" data-k="{{r.k}}" catchtap="resetWhDemo"
+                  hover-class="mat-pick-hover" hover-start-time="20" hover-stay-time="80"
+                  aria-role="button" aria-label="恢复{{r.label}}按量房数量">恢复按量房</text>
+              </view>
+              <text class="wh-demo-sub" wx:if="{{r.detail}}">逐间 {{r.detail}}</text>
+            </view>
+            <view class="wh-demo-qty">
+              <input class="wh-demo-input" type="digit" placeholder="—" value="{{r.qty}}" data-k="{{r.k}}" bindinput="onWhDemoQty" />
+              <text class="wh-demo-unit">{{r.unit}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="wh-demo-warn" wx:if="{{whDemoMissingText}}">{{whDemoMissingText}}</view>
+        <view class="lc-tip" wx:if="{{!whDemoRows.length}}">拆除按量房记录带出；没记录的空间按不拆计（不会自动套整间拆除），需要就点上面按钮勾选。勾了就只算勾的。价目表没有的项目会进「待确认」，不凭空定价。</view>
+        <view class="lc-tip" wx:elif="{{measureReady}}">数量按量房逐间记录合计，没记录的房不计拆除；补量后会自动更新；手改过的那项标「手改」，可一键恢复。</view>
+      </block>
+      <view class="label mt">承包方式</view>
+      <view class="chips">
+        <view class="chip {{whMode==='full'?'on':''}}" bindtap="setWhMode" data-v="full">全包(含主材)</view>
+        <view class="chip {{whMode==='half'?'on':''}}" bindtap="setWhMode" data-v="half">半包(人工+辅材)</view>
+      </view>
+      <view class="lc-tip" wx:if="{{whMode!=='full'}}">半包只含人工与辅材：瓷砖、洁具、门、窗、橱柜等主材由甲方自购。</view>
+
+      <!-- 全包才需要确认含哪些主材；不勾选＝报价不含该项 -->
+      <block wx:if="{{whMode==='full'}}">
+        <view class="label mt">全包含主材（点击取消＝报价不含该项）</view>
+        <view class="chips">
+          <view class="chip {{m.on?'on':''}}" wx:for="{{mainSelChips}}" wx:for-item="m" wx:key="name"
+            data-name="{{m.name}}" bindtap="toggleMainSel" hover-class="mat-pick-hover" hover-start-time="20" hover-stay-time="80"
+            aria-role="button" aria-label="{{m.label}}{{m.on?'已含在报价内，点击取消':'未含在报价内，点击加入'}}">{{m.label}}</view>
+        </view>
+      </block>
+
+      <!-- 全包才需要确认主材与设备；半包由甲方自购，这里整段收起 -->
+      <view class="mat-sec {{matFocus ? 'mat-focus' : ''}}" wx:if="{{whMode==='full'}}">
+        <view class="mat-sec-h">
+          <text class="mat-sec-t">主材与设备</text>
+          <text class="mat-sec-v">{{matMeta}}</text>
+          <text class="rec-edit" bindtap="toggleMatEdit" aria-role="button" aria-label="{{matEdit ? '完成主材与设备编辑' : '编辑主材与设备'}}">{{matEdit ? '完成' : '编辑'}}</text>
+        </view>
+
+      <block wx:if="{{!matEdit}}">
+        <view class="mat-row" wx:for="{{matLines}}" wx:key="k">
+          <text class="mat-k">{{item.label}}</text>
+          <text class="mat-v">{{item.text}}</text>
+        </view>
+        <view class="mat-empty" wx:if="{{!matLines.length}}">还没登记门、窗、设备和瓷砖，点右上角「编辑」查看。</view>
+        <view class="mat-total" wx:if="{{matTotal > 0}}">门窗设备合计约 {{matTotal}} 元（瓷砖金额以估算明细为准）</view>
+      </block>
+
+      <block wx:if="{{matEdit}}">
+        <view class="rec-hint">默认只显示我方报价项；业主自购的收在「点击加入」里，点一下即加入。单价默认取「我的 → 报价口径」，可在卡里按项目微调。</view>
+        <view class="mat-block-t no-top">瓷砖 · 按量房做法统计</view>
+        <view class="mat-line" wx:for="{{matTiles}}" wx:for-item="t" wx:key="k">
+          <view class="mat-line-h">
+            <text class="mat-name">{{t.label}}</text>
+            <text class="mat-tile-qty {{t.on ? '' : 'off'}}">{{t.qty}}{{t.unit}}{{t.on ? '' : ' · 本次不含'}}</text>
+          </view>
+        </view>
+        <view class="rec-hint" wx:if="{{matTiles.length}}">湿区＝地面＋墙面（周长×2.4），阳台墙面选乳胶漆的只计地面砖，干区已扣木地板与「不做」。美缝属于砖缝处理，按量房选了美缝的贴砖空间在施工明细里计价，不在这里。是否含在报价里，用上方「全包含主材」切换。</view>
+        <view class="rec-hint" wx:else>量房记录里还没有房间长宽，瓷砖面积暂时无法统计，以估算明细为准。</view>
+        <view class="mat-block-t">门 · 按门型填数量</view>
+        <view class="mat-kd">
+          <text class="mat-kd-t">厨房门</text>
+          <view class="mat-pick kd {{mat.kitchenDoor!=='swing'?'on':''}}" data-m="slide" bindtap="setKitchenDoor" hover-class="mat-pick-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="厨房门用推拉门，按平方米">{{mat.kitchenDoor!=='swing'?'推拉门·㎡':'推拉门'}}</view>
+          <view class="mat-pick kd {{mat.kitchenDoor==='swing'?'on':''}}" data-m="swing" bindtap="setKitchenDoor" hover-class="mat-pick-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="厨房门用平开门，按樘">{{mat.kitchenDoor==='swing'?'平开门·樘':'平开门'}}</view>
+        </view>
+        <view class="mat-line" wx:for="{{matDoorsOn}}" wx:for-item="d" wx:key="k">
+          <view class="mat-line-h">
+            <text class="mat-name">{{d.label}}</text>
+            <view class="mat-pick on" data-g="door" data-k="{{d.k}}" data-s="a" bindtap="setMatSupply" hover-class="mat-pick-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="{{d.label}}由我方报价，点击改为业主自购">我方报价</view>
+          </view>
+          <view class="mat-inputs">
+            <input class="mat-i" type="digit" placeholder="数量" value="{{d.qty}}" data-g="door" data-k="{{d.k}}" data-f="qty" bindinput="onMatNum" />
+            <text class="mat-unit">{{d.unit}}</text>
+            <text class="mat-x">×</text>
+            <input class="mat-i" type="digit" placeholder="单价" value="{{d.price}}" data-g="door" data-k="{{d.k}}" data-f="price" bindinput="onMatNum" />
+            <text class="mat-unit">元/{{d.unit}}</text>
+          </view>
+        </view>
+        <view class="mat-add" wx:if="{{matDoorsOff.length}}">
+          <text class="mat-add-t">业主自购 · 点击加入我方报价</text>
+          <view class="chips">
+            <view class="chip" wx:for="{{matDoorsOff}}" wx:for-item="d" wx:key="k"
+              data-g="door" data-k="{{d.k}}" data-s="b" bindtap="setMatSupply"
+              hover-class="mat-pick-hover" hover-start-time="20" hover-stay-time="80"
+              aria-role="button" aria-label="{{d.label}}业主自购，点击加入我方报价">+ {{d.label}}</view>
+          </view>
+        </view>
+
+        <view class="mat-block-t">窗 · 总面积</view>
+        <view class="mat-line" wx:if="{{matWinOn}}">
+          <view class="mat-line-h">
+            <text class="mat-name">窗户总面积</text>
+            <view class="mat-pick on" data-g="win" data-s="a" bindtap="setMatSupply" hover-class="mat-pick-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="窗户由我方报价，点击改为业主自购">我方报价</view>
+          </view>
+          <view class="mat-inputs">
+            <input class="mat-i" type="digit" placeholder="总面积" value="{{mat.win.qty}}" data-g="win" data-f="qty" bindinput="onMatNum" />
+            <text class="mat-unit">㎡</text>
+            <text class="mat-x">×</text>
+            <input class="mat-i" type="digit" placeholder="单价" value="{{mat.win.price}}" data-g="win" data-f="price" bindinput="onMatNum" />
+            <text class="mat-unit">元/㎡</text>
+          </view>
+        </view>
+        <view class="mat-add" wx:else>
+          <text class="mat-add-t">业主自购 · 点击加入我方报价</text>
+          <view class="chips">
+            <view class="chip" data-g="win" data-s="b" bindtap="setMatSupply"
+              hover-class="mat-pick-hover" hover-start-time="20" hover-stay-time="80"
+              aria-role="button" aria-label="窗户业主自购，点击加入我方报价">+ 窗户</view>
+          </view>
+        </view>
+
+        <view class="mat-block-t">设备 · 点击加入后填数量</view>
+        <view class="mat-line" wx:for="{{matDevOn}}" wx:for-item="d" wx:key="k">
+          <view class="mat-line-h">
+            <text class="mat-name">{{d.label}}</text>
+            <text class="mat-rm" data-k="{{d.k}}" catchtap="removeMatDev" hover-class="mat-pick-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="{{d.label}}移出报价">移除</text>
+          </view>
+          <view class="mat-inputs">
+            <input class="mat-i" type="digit" placeholder="数量" value="{{d.qty}}" data-g="dev" data-k="{{d.k}}" data-f="qty" bindinput="onMatNum" />
+            <text class="mat-unit">{{d.unit}}</text>
+            <text class="mat-x">×</text>
+            <input class="mat-i" type="digit" placeholder="单价" value="{{d.price}}" data-g="dev" data-k="{{d.k}}" data-f="price" bindinput="onMatNum" />
+            <text class="mat-unit">元/{{d.unit}}</text>
+          </view>
+        </view>
+        <view class="mat-add" wx:if="{{matDevOff.length}}">
+          <text class="mat-add-t">业主自购 · 点击加入我方报价</text>
+          <view class="chips">
+            <view class="chip" wx:for="{{matDevOff}}" wx:for-item="d" wx:key="k"
+              data-k="{{d.k}}" bindtap="addMatDev"
+              hover-class="mat-pick-hover" hover-start-time="20" hover-stay-time="80"
+              aria-role="button" aria-label="{{d.label}}业主自购，点击加入我方报价">+ {{d.label}}</view>
+          </view>
+        </view>
+
+        <block wx:if="{{matSwitchOn}}">
+          <view class="mat-block-t">开关面板 · 按点位</view>
+          <view class="mat-line">
+            <view class="mat-line-h">
+              <text class="mat-name">开关面板</text>
+              <view class="mat-pick on" data-s="a" bindtap="setSwitchSupply" hover-class="mat-pick-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="开关面板由我方报价，点击改为业主自购">我方报价</view>
+            </view>
+            <view class="setup-line">
+              <text class="setup-k">开关</text>
+              <input class="setup-i wide" type="text" maxlength="12" placeholder="品牌/系列" value="{{setup.switchBrand}}" data-f="switchBrand" bindinput="onSetupText" />
+              <input class="setup-i" type="number" placeholder="点位数" value="{{setup.switchCount}}" data-f="switchCount" bindinput="onSetupNum" />
+              <text class="rec-unit">个</text>
+              <input class="setup-i" type="number" placeholder="单价" value="{{setup.switchPrice}}" data-f="switchPrice" bindinput="onSetupNum" />
+              <text class="rec-unit">元/个</text>
+            </view>
+          </view>
+        </block>
+        <view class="mat-add" wx:else>
+          <text class="mat-add-t">业主自购 · 点击加入我方报价</text>
+          <view class="chips">
+            <view class="chip" data-s="b" bindtap="setSwitchSupply"
+              hover-class="mat-pick-hover" hover-start-time="20" hover-stay-time="80"
+              aria-role="button" aria-label="开关面板业主自购，点击加入我方报价">+ 开关面板</view>
+          </view>
+        </view>
+
+        <view class="mat-actions">
+          <text class="mat-reset" bindtap="resetMat">按量房记录重算数量</text>
+        </view>
+      </block>
+      </view>
+
+      <block wx:if="{{whMode==='full'}}">
+        <view class="label mt">主材档次</view>
+        <view class="chips">
+          <view class="chip {{whGrade==='eco'?'on':''}}" bindtap="setWhGrade" data-v="eco">经济实用</view>
+          <view class="chip {{whGrade==='mid'?'on':''}}" bindtap="setWhGrade" data-v="mid">中档品质</view>
+          <view class="chip {{whGrade==='lux'?'on':''}}" bindtap="setWhGrade" data-v="lux">高档用材</view>
+        </view>
+      </block>
+
+      <view class="label mt">水电改造</view>
+      <view class="chips">
+        <view class="chip {{whWater?'on':''}}" bindtap="setWhWater" data-v="1">含水电改造</view>
+        <view class="chip {{!whWater?'on':''}}" bindtap="setWhWater" data-v="0">不含水电</view>
+      </view>
+      <view class="lc-tip" wx:if="{{whWater}}">按起步价 + 超出点位计价，点位在下方填写。</view>
+
+      <!-- 水电点位与承包方式无关：含水电时整体/半包都要填 -->
+      <view class="mat-sec" wx:if="{{whWater}}">
+        <view class="mat-sec-h wrap">
+          <text class="mat-sec-t">水电改造 · 点位计价</text>
+          <text class="mat-sec-v">{{matWaterMeta}}</text>
+        </view>
+        <template is="waterPoints" data="{{water: mat.water}}" />
+        <view class="rec-hint">按现场实际点位填：起步价内的点位不再另计，超出部分按强电 → 弱电 → 水路各自单价加收；点位全为 0 时仍按起步价包干。起步价与含点在「报价口径」可改。</view>
+      </view>
+    </view>
+
+    <!-- 量房记录默认折叠：拆除/面积已在上方选择，这里只作逐间回看，避免把表单撑长 -->
+    <view class="card" wx:if="{{hasRecords && !measureReady}}">
+      <view class="rec-head" bindtap="toggleRecords" aria-role="button" aria-label="{{recordsOpen ? '收起量房记录' : '展开量房记录'}}">
+        <text class="card-t rec-t">量房记录</text>
+        <text class="rec-meta">{{recordMeta}}</text>
+        <text class="rec-arrow">{{recordsOpen ? '▾' : '▸'}}</text>
+      </view>
+      <block wx:if="{{recordsOpen}}">
+        <view class="rec-room" wx:for="{{records}}" wx:key="key">
+          <view class="rec-room-h">
+            <text class="rec-room-n">{{item.name}}</text>
+            <text class="rec-room-a">{{item.areaText}}</text>
+          </view>
+          <view class="rec-row" wx:if="{{item.dimText}}"><text class="rec-k">尺寸</text><text class="rec-v">{{item.dimText}}</text></view>
+          <view class="rec-row" wx:if="{{item.demoText}}"><text class="rec-k">拆改</text><text class="rec-v">{{item.demoText}}</text></view>
+          <view class="rec-row" wx:if="{{item.finishText}}"><text class="rec-k">做法</text><text class="rec-v">{{item.finishText}}</text></view>
+          <view class="rec-row" wx:if="{{item.repText}}"><text class="rec-k">更换</text><text class="rec-v">{{item.repText}}</text></view>
+          <view class="rec-row" wx:if="{{item.deviceText}}"><text class="rec-k">设备</text><text class="rec-v">{{item.deviceText}}</text></view>
+        </view>
+        <view class="rec-tip">这里只读；尺寸、拆改、做法和逐间设备请回量房页调整，改动后点「按量房记录重算数量」。墙面按计价口径：湿区周长×2.4m、干区地面×3；铲腻子含顶面，数量会大于墙面。</view>
+      </block>
+    </view>
+
+  </block>
+
+  <!-- 局部面板 -->
+  <block wx:if="{{scope==='local'}}">
+    <!-- 第二步：局部翻新先选空间并填面积，再谈承包方式/主材/水电 -->
+    <view class="card">
+      <view class="label">选择翻新空间(可多选)</view>
+      <view class="chips">
+        <view wx:for="{{spaces}}" wx:key="k" class="chip {{lcSpaces[item.k]?'on':''}}" bindtap="toggleSpace" data-k="{{item.k}}">{{item.label}}</view>
+      </view>
+      <block wx:for="{{activeSpaces}}" wx:key="k">
+        <view class="dim-card">
+          <view class="dim-t">{{item.dim}}({{item.unit}})</view>
+          <input class="dim-in" type="number" placeholder="面积" data-k="{{item.k}}" value="{{dims[item.k]}}" bindinput="onDim" bindblur="onDimBlur" />
+        </view>
+        <view class="dim-tip">{{item.tip}}</view>
+        <view class="dim-tip" wx:if="{{lcMode==='full'}}">全包含主材：{{item.main}}</view>
+        <!-- 两卫户型：固定项（马桶/花洒/浴室柜/五金）是按间算的，
+             原先局部翻新只按 1 间计，家里有两间卫生间时报价会明显偏低 -->
+        <view class="dim-card" wx:if="{{item.k === 'bath'}}">
+          <view class="dim-t">卫生间数量</view>
+          <view class="stepper">
+            <view class="step" bindtap="decBath">-</view>
+            <input class="step-val" type="number" value="{{bathCount}}" bindinput="onBath" />
+            <view class="step" bindtap="incBath">+</view>
+          </view>
+        </view>
+      </block>
+    </view>
+    <view class="card">
+      <view class="label">承包方式</view>
+      <view class="chips">
+        <view class="chip {{lcMode==='full'?'on':''}}" bindtap="setLcMode" data-v="full">全包(含主材)</view>
+        <view class="chip {{lcMode==='half'?'on':''}}" bindtap="setLcMode" data-v="half">半包(人工+辅材)</view>
+      </view>
+      <block wx:if="{{lcMode==='full'}}">
+        <view class="label mt">主材档次</view>
+        <view class="chips">
+          <view class="chip {{lcGrade==='eco'?'on':''}}" bindtap="setLcGrade" data-v="eco">经济实用</view>
+          <view class="chip {{lcGrade==='mid'?'on':''}}" bindtap="setLcGrade" data-v="mid">中档品质</view>
+          <view class="chip {{lcGrade==='lux'?'on':''}}" bindtap="setLcGrade" data-v="lux">高档用材</view>
+        </view>
+        <view class="lc-tip">档次只影响主材选样；全包主材按各空间施工费比例估算，不逐项列清单。人工与辅材按标准工艺计价。</view>
+      </block>
+      <view class="lc-tip" wx:else>半包不含主材：瓷砖、洁具、门、橱柜等由甲方自购，报价只含人工与辅材。</view>
+      <view class="label mt">拆除</view>
+      <view class="chips">
+        <view class="chip {{lcDemo?'on':''}}" bindtap="setLcDemo" data-v="1">含拆除清运</view>
+        <view class="chip {{!lcDemo?'on':''}}" bindtap="setLcDemo" data-v="0">不含拆除</view>
+      </view>
+      <view class="label mt">水电改造</view>
+      <view class="chips">
+        <view class="chip {{lcWater?'on':''}}" bindtap="setLcWater" data-v="1">含水电改造</view>
+        <view class="chip {{!lcWater?'on':''}}" bindtap="setLcWater" data-v="0">不含水电</view>
+      </view>
+
+      <view class="mat-sec" wx:if="{{lcWater}}">
+        <view class="mat-sec-h wrap">
+          <text class="mat-sec-t">水电改造 · 点位计价</text>
+          <text class="mat-sec-v">{{matWaterMeta}}</text>
+        </view>
+        <template is="waterPoints" data="{{water: mat.water}}" />
+        <view class="rec-hint">局部翻新常要同步改水电；起步价内的点位不再另计，超出部分按强电 → 弱电 → 水路各自单价加收，点位全为 0 时仍按起步价包干。</view>
+      </view>
+    </view>
+  </block>
+
+  <view class="rec-recalc" wx:if="{{recDirty}}" bindtap="recalcFromRecords">报价条件已调整 · 按最新数据重新估算</view>
+  <view class="btn-primary" bindtap="calc" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="按当前口径生成装修报价">估算预算</view>
+  <view class="fine">本工具仅给出市场参考区间，不构成报价承诺。</view>
+</view>
+
+<!-- 结果视图 -->
+<view class="page" wx:if="{{!notFound && showResult}}">
+  <!-- 返回修改：原先 goBack 定义了却没有按钮绑定，面积填错只能退出整页 -->
+  <view class="back-edit" bindtap="goBack">‹ 返回修改参数</view>
+  <!-- 金额过时提示：量房/口径/单价在结果挂着的期间被改过时点亮，位置必须在金额前面 -->
+  <view class="rec-recalc" wx:if="{{recDirty}}" bindtap="recalcFromRecords">报价条件已调整 · 按最新数据重新估算</view>
+  <view class="page-title">参考预算</view>
+  <view class="summary">{{summary}}</view>
+  <view class="source-tip" wx:if="{{sourceTip}}">{{sourceTip}}</view>
+  <view class="source-tip warn" wx:if="{{calcVerTip}}">{{calcVerTip}}</view>
+  <!-- 总价主区：按所选全包/半包展示 -->
+  <view class="result-hero">
+    <view class="result-label">{{mainLabel || resultLabel}}</view>
+    <view class="result-range">{{mainRange || fullRange}}</view>
+    <view class="result-mid" wx:if="{{resultMid}}">{{resultMid}}</view>
+  </view>
+  <!-- 次区：仅在选中全包时补充半包参考 -->
+  <view class="result-half" wx:if="{{subRange}}">
+    <view class="rh-label">{{subLabel}}</view>
+    <view class="rh-val">{{subRange}}</view>
+  </view>
+  <!-- 工期 -->
+  <view class="result-duration" wx:if="{{duration}}">
+    <image class="rd-ic" src="/assets/ic-history.png" mode="aspectFit" />
+    <view>工期预估：{{duration}}</view>
+  </view>
+  <view class="price-ver">价格口径 v{{priceVersion}}{{quoteKind === 'remote' ? ' · 服务端分项' : ' · 本地经验'}}</view>
+
+  <!-- 没有项目时结果只停在页面上：存成项目才能继续做材料/施工和分享 -->
+  <view class="save-project" wx:if="{{!pid}}">
+    <view class="sp-tip">这次报价还没关联项目，存下来可在项目里继续算材料、拍施工、分享给业主。</view>
+    <view class="sp-btn" bindtap="saveAsProject">存为项目</view>
+  </view>
+  <block wx:else>
+    <view class="saved-project kept" wx:if="{{archiveState === 'kept'}}" bindtap="saveToProject">本次结果未存入 · 点此覆盖项目记录</view>
+    <view class="saved-project link" wx:else bindtap="goProject" hover-class="saved-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="打开所属项目，查看和分享报价">已存入项目 · 点此查看和分享 ›</view>
+  </block>
+
+  <!-- 明细展开按钮 -->
+  <view class="detail-toggle" bindtap="toggleDetail">
+    <text>{{showDetail ? '收起明细 ▲' : '分项明细 ▼'}}</text>
+  </view>
+
+  <view class="card" wx:if="{{showDetail}}">
+    <view class="card-t">费用构成明细</view>
+    <view class="detail-tip">点金额旁的「改」可现场调单项，总价按明细自动重算，复制与导出都用重算后的数。</view>
+    <view class="detail-head">
+      <text>项目</text>
+      <text>预估金额</text>
+    </view>
+    <view class="detail-group" wx:for="{{detailGroups.list}}" wx:for-item="grp" wx:for-index="gi" wx:key="key" wx:if="{{grp.rows.length}}">
+      <view class="dg-head" bindtap="toggleDetailGroup" data-gi="{{gi}}" aria-role="button" aria-label="{{grp.open ? '收起' : '展开'}}{{grp.label}}明细">
+        <view class="dg-dot {{grp.dot}}"></view><text>{{grp.label}}</text>
+        <text class="dg-count">{{grp.rows.length}} 项</text>
+        <text class="dg-arrow">{{grp.open ? '▾' : '▸'}}</text>
+      </view>
+      <block wx:if="{{grp.open}}">
+        <view wx:for="{{grp.rows}}" wx:for-item="row" wx:for-index="ri" wx:key="index" class="detail-row">
+          <text class="dr-name">{{row.n}}</text>
+          <view class="dr-right">
+            <text class="dr-val">{{row.v}}</text>
+            <text class="dr-edit" catchtap="editDetail" data-gi="{{gi}}" data-i="{{ri}}">改</text>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 量房记录：报价只吃掉尺寸/拆改/做法/更换，问题与备注要能回看。放明细之后，首屏让位给费用构成 -->
+  <view class="card" wx:if="{{hasRecords && scope === 'whole'}}">
+    <view class="rec-head" bindtap="toggleRecords" aria-role="button" aria-label="{{recordsOpen ? '收起量房记录' : '展开量房记录'}}">
+      <text class="card-t rec-t">量房记录</text>
+      <text class="rec-meta">{{recordMeta}}</text>
+      <text class="rec-edit" catchtap="toggleRecEdit" aria-role="button" aria-label="{{recEdit ? '完成现场数据核对' : '编辑现场数据'}}">{{recEdit ? '完成' : '编辑'}}</text>
+      <text class="rec-arrow">{{recordsOpen ? '▾' : '▸'}}</text>
+    </view>
+    <block wx:if="{{recordsOpen}}">
+      <view class="rec-room" wx:for="{{records}}" wx:key="key">
+        <view class="rec-room-h">
+          <text class="rec-room-n">{{item.name}}</text>
+          <text class="rec-room-a">{{item.areaText}}</text>
+        </view>
+        <view class="rec-row" wx:if="{{item.dimText}}"><text class="rec-k">尺寸</text><text class="rec-v">{{item.dimText}}</text></view>
+        <view class="rec-row" wx:if="{{item.issuesText}}"><text class="rec-k">问题</text><text class="rec-v">{{item.issuesText}}</text></view>
+        <view class="rec-row" wx:if="{{item.demoText}}"><text class="rec-k">拆改</text><text class="rec-v">{{item.demoText}}</text></view>
+        <view class="rec-row" wx:if="{{item.finishText}}"><text class="rec-k">做法</text><text class="rec-v">{{item.finishText}}</text></view>
+        <view class="rec-row" wx:if="{{item.winText && !recEdit}}"><text class="rec-k">窗户</text><text class="rec-v">{{item.winText}}</text></view>
+        <view class="rec-row" wx:if="{{item.repText && !recEdit}}"><text class="rec-k">更换</text><text class="rec-v">{{item.repText}}</text></view>
+        <view class="rec-row" wx:if="{{item.deviceText && !recEdit}}"><text class="rec-k">设备</text><text class="rec-v">{{item.deviceText}}</text></view>
+        <view class="rec-row" wx:if="{{item.note}}"><text class="rec-k">备注</text><text class="rec-v">{{item.note}}</text></view>
+        <view class="rec-row" wx:if="{{item.photoText}}"><text class="rec-k">照片</text><text class="rec-v">{{item.photoText}}</text></view>
+
+        <!-- 现场数据核对：门窗与主材在这里再确认，改动写回同一份量房数据 -->
+        <block wx:if="{{recEdit}}">
+          <template is="recEditBox" data="{{item: item, recEdit: recEdit}}" />
+        </block>
+      </view>
+      <view class="rec-tip">尺寸、拆改、做法与更换项决定计价；问题、备注与照片只作施工依据。墙面按计价口径：湿区周长×2.4m、干区地面×3；铲腻子含顶面，数量会大于墙面。</view>
+    </block>
+  </view>
+
+  <!-- 甲供与待确认：量房记了但价目表里没有的项，不能静默丢 -->
+  <view class="card own-note" wx:if="{{showResult && (hasSupplied || hasPending)}}">
+    <view class="card-t">业主自购与待确认</view>
+    <view class="own-row" wx:if="{{hasSupplied}}">
+      <text class="own-k">业主自购</text>
+      <text class="own-v">{{suppliedText}}</text>
+    </view>
+    <view class="own-row" wx:if="{{hasPending}}">
+      <text class="own-k">待确认单价</text>
+      <text class="own-v">{{pendingText}}</text>
+    </view>
+    <view class="own-tip">业主自购项不计入报价；待确认项价目表暂无单价，需与师傅确认后补入。</view>
+  </view>
+
+  <!-- 费用说明 -->
+  <view class="card fee-note">
+    <view class="card-t">费用说明</view>
+    <view class="fn-row"><text>垃圾清运费</text><text>650元/户</text></view>
+    <view class="fn-row"><text>材料上楼费</text><text>760元/户（无电梯每层+150）</text></view>
+    <view class="fn-row"><text>开关面板安装</text><text>650元/户</text></view>
+    <view class="fn-row"><text>地面成品保护</text><text>8元/㎡</text></view>
+    <view class="fn-row"><text>管理费</text><text>工程直接费 × 5%</text></view>
+    <view class="fn-row" wx:if="{{tax}}"><text>税金</text><text>{{tax}}</text></view>
+    <view class="fn-div" wx:if="{{payment || warranty}}"></view>
+    <view class="fn-row fn-bold" wx:if="{{payment}}"><text>付款方式</text><text>{{payment}}</text></view>
+    <view class="fn-row fn-bold" wx:if="{{warranty}}"><text>保修</text><text>{{warranty}}</text></view>
+    <view class="fn-div"></view>
+    <!-- 全包与半包的含项完全不同，不能再共用同一句说明 -->
+    <!-- 全包以「主材及其他」章节实际列出的行为准：报价前确认过的开关面板、门窗、橱柜、洁具都在里面 -->
+    <view class="fn-tip" wx:if="{{isFullMode && scope!=='local'}}">全包含「主材及其他」列出的主材与设备（墙地砖、开关面板，以及已选我方报价的门窗、橱柜、洁具）；砖缝处理（美缝或瓷砖填缝剂）在施工明细里按量计价。未列出的门、窗、洁具、灯具、五金默认由业主自购（甲供）。以上为参考价，以实际选样与合同为准。</view>
+    <view class="fn-tip" wx:elif="{{isFullMode}}">全包含上方所列各区间主材。未列入上方的门、窗、灯具、五金默认由业主自购（甲供）。以上为参考价，以实际选样与合同为准。</view>
+    <view class="fn-tip" wx:else>半包不含主材：洁具、灯具、开关、门、地板、瓷砖、石材、地漏、五金默认由业主自购（甲供）；砖缝处理（填缝或美缝）与标「我方报价」的更换项已在明细里单列金额。</view>
+  </view>
+</view>
+
+<!-- 底部操作栏（仅结果页显示） -->
+<view class="action-bar" wx:if="{{!notFound && showResult}}">
+  <view class="ab-primary" bindtap="exportQuote" hover-class="ab-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="导出报价单：图片或 Excel">
+    <text>导出报价单</text>
+    <text class="ab-arrow" aria-hidden="true">›</text>
+  </view>
+  <view class="ab-icon" bindtap="goMeasure" hover-class="ab-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="进入现场量房">
+    <text>现场量房</text>
+  </view>
+  <view class="ab-icon" bindtap="goMaterial" hover-class="ab-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="用同一份数据测算材料">
+    <text>材料测算</text>
+  </view>
+</view>
+
+<!-- 现场数据编辑块：报价前确认卡与结果页量房记录共用，避免两处控件走样 -->
+<template name="recEditBox">
+  <view class="rec-edit-box">
+    <view class="rec-edit-t">拆除清单 · {{item.name}}</view>
+    <view class="rec-dev-chips">
+      <view class="rec-dev-chip {{c.on?'on':''}}" wx:for="{{item.demoChips}}" wx:for-item="c" wx:key="k"
+            data-ri="{{item.ri}}" data-k="{{c.k}}" bindtap="toggleRecDemo" hover-class="mat-pick-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="{{c.label}}{{c.on?'已计入拆除，点击取消':'未计入拆除，点击加入'}}">{{c.label}}</view>
+    </view>
+    <view class="rec-dev-line" wx:for="{{item.demoRows}}" wx:for-item="row" wx:key="k">
+      <view class="rec-dev-head">
+        <text class="rec-line-n">{{row.label}}</text>
+        <text class="rec-unit" wx:if="{{row.auto}}">按面积自动</text>
+      </view>
+      <view class="rec-dev-inputs">
+        <input class="rec-qty" type="digit" value="{{row.qty}}" wx:if="{{!row.auto}}" placeholder="数量" data-ri="{{item.ri}}" data-k="{{row.k}}" bindinput="onRecDemoQty" />
+        <text class="rec-unit" wx:else>{{row.qty}}</text>
+        <text class="rec-unit">{{row.unit}}</text>
+      </view>
+    </view>
+    <view class="rec-edit-t">更换项 · {{item.name}}（不选＝业主自购）</view>
+    <view class="rec-dev-chips">
+      <view class="rec-dev-chip {{c.on?'on':''}}" wx:for="{{item.repChips}}" wx:for-item="c" wx:key="k"
+            data-ri="{{item.ri}}" data-k="{{c.k}}" bindtap="toggleRecRep" hover-class="mat-pick-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="{{c.label}}{{c.on?'已登记更换，点击取消':'未登记更换，点击加入'}}">{{c.label}}</view>
+    </view>
+    <block wx:for="{{item.repRows}}" wx:for-item="row" wx:for-index="qi" wx:key="k">
+      <view class="rec-line">
+        <text class="rec-line-n">{{row.label}}</text>
+        <block wx:if="{{row.fixed}}">
+          <view class="rec-toggle" data-ri="{{item.ri}}" data-k="{{row.k}}" bindtap="toggleRecDoor"
+                aria-role="switch" aria-checked="{{row.on}}" aria-label="更换门">
+            <view class="rec-track {{row.on?'on':''}}"><view class="rec-knob"></view></view>
+            <text class="rec-state">{{row.on ? '换 1 樘' : '不换'}}</text>
+          </view>
+        </block>
+        <block wx:elif="{{row.k === 'window'}}">
+          <text class="rec-val">{{row.valText}}</text>
+        </block>
+        <block wx:else>
+          <input class="rec-qty" type="digit" value="{{row.qty}}" placeholder="0"
+                 data-ri="{{item.ri}}" data-k="{{row.k}}" bindinput="onRecRepQty" />
+          <text class="rec-unit">{{row.unit}}</text>
+        </block>
+      </view>
+
+      <!-- 窗户逐扇尺寸紧跟窗行，每间可多扇，合计即窗面积 -->
+      <view class="rec-win" wx:if="{{row.k === 'window'}}">
+        <view class="rec-win-line" wx:for="{{row.winList}}" wx:for-item="win" wx:for-index="wi" wx:key="i">
+          <text class="rec-win-n">窗 {{wi + 1}}</text>
+          <input class="rec-win-i" type="digit" value="{{win.w}}" placeholder="宽"
+                 data-ri="{{item.ri}}" data-i="{{wi}}" data-f="w" bindinput="onRecWinDim" />
+          <text class="rec-win-x">×</text>
+          <input class="rec-win-i" type="digit" value="{{win.h}}" placeholder="高"
+                 data-ri="{{item.ri}}" data-i="{{wi}}" data-f="h" bindinput="onRecWinDim" />
+          <text class="rec-win-u">m</text>
+          <text class="rec-win-a">{{win.area ? win.area + '㎡' : '—'}}</text>
+          <text class="rec-win-del" data-ri="{{item.ri}}" data-i="{{wi}}" bindtap="delRecWindow" aria-role="button" aria-label="删除第{{wi + 1}}扇窗">✕</text>
+        </view>
+        <view class="rec-win-add" data-ri="{{item.ri}}" bindtap="addRecWindow">＋ 添加窗户</view>
+        <!-- 老项目只记过整间面积：仍可改，补录尺寸后自动切换为逐扇汇总 -->
+        <view class="rec-win-legacy" wx:if="{{row.winLegacy}}">
+          <text class="rec-win-lk">旧记录窗面积</text>
+          <input class="rec-qty" type="digit" value="{{row.qty}}" data-ri="{{item.ri}}" data-k="window" bindinput="onRecRepQty" />
+          <text class="rec-unit">㎡</text>
+        </view>
+        <view class="rec-win-tip">{{row.winTip}}</view>
+      </view>
+    </block>
+
+    <!-- 设备：点芯片记 1 件（即我方报价），现场只改数量，单价走报价卡/报价口径 -->
+    <block wx:if="{{item.devChips.length}}">
+      <view class="rec-edit-t">设备 · {{item.name}}</view>
+      <view class="rec-dev-chips">
+        <view class="rec-dev-chip {{opt.on?'on':''}}" wx:for="{{item.devChips}}" wx:for-item="opt" wx:key="k"
+              data-ri="{{item.ri}}" data-k="{{opt.k}}" bindtap="toggleRecDevice">{{opt.label}}</view>
+      </view>
+      <view class="rec-dev-line" wx:for="{{item.devRows}}" wx:for-item="dev" wx:key="k">
+        <view class="rec-dev-head">
+          <text class="rec-line-n">{{dev.label}}</text>
+        </view>
+        <view class="rec-dev-inputs">
+          <input class="rec-qty" type="digit" value="{{dev.qty}}" data-ri="{{item.ri}}" data-k="{{dev.k}}" bindinput="onRecDevQty" />
+          <text class="rec-unit">{{dev.unit}}</text>
+        </view>
+      </view>
+    </block>
+
+    <view class="rec-hint">门窗勾选即按我方报价计价，橱柜/洁具勾选即我方报价、不选＝业主自购；设备填数量即我方报价。改动同步回量房记录。</view>
+  </view>
+</template>
+
+<!-- 隐藏导出画布 -->
+<canvas canvas-id="quoteCanvas" style="width:750px;height:{{exportH}}px;position:fixed;left:-9999px;top:0;"></canvas>

@@ -1,0 +1,179 @@
+<page-meta page-style="{{themeStyle}}" />
+<import src="/common/project-not-found.wxml" />
+<template is="projectNotFound" wx:if="{{notFound}}" data="{{nfText: nfText, nfFresh: nfFresh}}" />
+<view class="page" wx:if="{{!notFound && !showResult}}">
+  <view class="page-title">材料测算</view>
+  <view class="page-desc">瓷砖、乳胶漆、防水、水管电线用量</view>
+
+  <view class="card">
+    <view class="label">选择估算方式</view>
+    <view class="scope-row">
+      <view class="scope-card {{mode==='whole'?'on':''}}" bindtap="setMode" data-v="whole">
+        <view class="scope-t">整体估算</view>
+        <view class="scope-d">整屋按建面估全部材料</view>
+      </view>
+      <view class="scope-card {{mode==='local'?'on':''}}" bindtap="setMode" data-v="local">
+        <view class="scope-t">局部估算</view>
+        <view class="scope-d">只改一个空间按实测面积</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 整体 -->
+  <block wx:if="{{mode==='whole'}}">
+    <view class="card">
+      <view class="label">面积录入方式</view>
+      <view class="chips">
+        <view class="chip {{!hasDetail?'on':''}}" bindtap="setNoDetail">按建筑面积</view>
+        <view class="chip {{hasDetail?'on':''}}" bindtap="setHasDetail">按空间面积精算</view>
+      </view>
+      <block wx:if="{{!hasDetail}}">
+        <view class="label mt">建筑面积(㎡)</view>
+        <view class="stepper">
+          <view class="step {{area <= 0 ? 'dim' : ''}}" bindtap="decArea">-</view>
+          <input class="step-val" type="number" value="{{area}}" bindinput="onArea" bindblur="onAreaBlur" />
+          <view class="step {{area >= 1000 ? 'dim' : ''}}" bindtap="incArea">+</view>
+        </view>
+        <view class="lay-tip">面积上限 1000㎡，超出请按空间分别估算。</view>
+      </block>
+      <block wx:else>
+        <view class="label mt">各空间面积(㎡)</view>
+        <view class="mini-grid">
+          <view class="mini-f">厨房<input type="number" placeholder="㎡" data-k="k" value="{{detailAreas.k}}" bindinput="onDetailArea" bindblur="onDetailAreaBlur" /></view>
+          <view class="mini-f">卫生间<input type="number" placeholder="㎡" data-k="b" value="{{detailAreas.b}}" bindinput="onDetailArea" bindblur="onDetailAreaBlur" /></view>
+          <view class="mini-f">客卧地面<input type="number" placeholder="㎡" data-k="l" value="{{detailAreas.l}}" bindinput="onDetailArea" bindblur="onDetailAreaBlur" /></view>
+          <view class="mini-f">阳台<input type="number" placeholder="㎡" data-k="bal" value="{{detailAreas.bal}}" bindinput="onDetailArea" bindblur="onDetailAreaBlur" /></view>
+        </view>
+        <!-- 逐间做法决定哪些面积铺砖/刷漆/填缝，不能只按四个总面积猜 -->
+        <view class="lay-tip" wx:if="{{layTip}}">{{layTip}}</view>
+        <view class="lay-tip" wx:else>未读取到逐间做法，按全部贴砖 · 默认填缝估算</view>
+      </block>
+      <view class="label mt">卫生间数量</view>
+      <view class="stepper">
+        <view class="step {{bathCount <= 1 ? 'dim' : ''}}" bindtap="decBath">-</view>
+        <input class="step-val" type="number" value="{{bathCount}}" bindinput="onBath" />
+        <view class="step {{bathCount >= 3 ? 'dim' : ''}}" bindtap="incBath">+</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 局部 -->
+  <block wx:if="{{mode==='local'}}">
+    <view class="card">
+      <view class="label">选择空间(单选)</view>
+      <view class="chips">
+        <view wx:for="{{spaces}}" wx:key="k" class="chip {{localSpace===item.k?'on':''}}" bindtap="setLocalSpace" data-k="{{item.k}}">{{item.label}}</view>
+      </view>
+      <block wx:if="{{cfgFloor}}">
+        <view class="label mt">地面面积(㎡)</view>
+        <view class="stepper">
+          <view class="step" bindtap="decLf">-</view>
+          <input class="step-val" type="number" value="{{lf}}" bindinput="onLf" bindblur="onLfBlur" />
+          <view class="step" bindtap="incLf">+</view>
+        </view>
+      </block>
+      <block wx:if="{{cfgWall}}">
+        <view class="label mt">{{wallLabel}}</view>
+        <view class="stepper">
+          <view class="step" bindtap="decLw">-</view>
+          <input class="step-val" type="number" value="{{lw}}" bindinput="onLw" bindblur="onLwBlur" />
+          <view class="step" bindtap="incLw">+</view>
+        </view>
+      </block>
+    </view>
+  </block>
+
+  <!-- 材料参数 -->
+  <view class="card">
+    <block wx:if="{{showFloorTile}}">
+      <view class="label mt">地砖规格</view>
+      <picker range="{{floorTileOpts}}" range-key="label" value="{{floorTileIdx}}" bindchange="onFloorTile">
+        <view class="picker">{{floorTileOpts[floorTileIdx].label}}</view>
+      </picker>
+    </block>
+    <block wx:if="{{showWallTile}}">
+      <view class="label mt">墙砖规格</view>
+      <picker range="{{wallTileOpts}}" range-key="label" value="{{wallTileIdx}}" bindchange="onWallTile">
+        <view class="picker">{{wallTileOpts[wallTileIdx].label}}</view>
+      </picker>
+    </block>
+    <!-- 局部模式没有逐间记录，砖缝按这里的选择算；整体模式跟随量房逐间做法 -->
+    <block wx:if="{{mode==='local' && showFloorTile}}">
+      <view class="label mt">砖缝处理</view>
+      <view class="chips">
+        <view class="chip {{joint==='grout'?'on':''}}" bindtap="setJoint" data-v="grout">填缝</view>
+        <view class="chip {{joint==='seam'?'on':''}}" bindtap="setJoint" data-v="seam">美缝</view>
+      </view>
+    </block>
+    <block wx:if="{{showPaint}}">
+      <view class="label mt">乳胶漆包装</view>
+      <view class="chips">
+        <view class="chip {{paintPack==='18'?'on':''}}" bindtap="setPaint" data-v="18">18L大桶</view>
+        <view class="chip {{paintPack==='5'?'on':''}}" bindtap="setPaint" data-v="5">5L小桶</view>
+      </view>
+    </block>
+  </view>
+
+  <view class="btn-primary" bindtap="calc" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="按当前面积与做法估算材料用量">估算用量</view>
+  <view class="fine">按量房做法与通用损耗系数估算，含合理损耗，结果为采购参考。</view>
+</view>
+
+<!-- 结果 -->
+<view class="page" wx:if="{{!notFound && showResult}}">
+  <!-- 返回修改：原先 goBack 定义了却没有按钮绑定 -->
+  <view class="back-edit" bindtap="goBack">‹ 返回修改参数</view>
+  <view class="page-title">材料清单</view>
+  <view class="summary">{{summary}}</view>
+  <view class="loss-tip">
+      <image class="loss-ic" src="/assets/ic-warn.png" mode="aspectFit" />
+      <text>理论用量已按瓷砖规格含 5%~8% 施工损耗，实际采购建议再备 5% 余量（切割/破损/补料）</text>
+    </view>
+
+  <!-- 没有项目时清单只停在页面上：存成项目才能后续跟进和分享 -->
+  <view class="save-project" wx:if="{{!pid}}">
+    <view class="sp-tip">这份清单还没关联项目，存下来可在项目里继续报价、拍施工、分享给业主。</view>
+    <view class="sp-btn" bindtap="saveAsProject">存为项目</view>
+  </view>
+  <block wx:else>
+    <view class="saved-project kept" wx:if="{{archiveState === 'kept'}}" bindtap="saveToProject">本次结果未存入 · 点此覆盖项目记录</view>
+    <view class="saved-project" wx:else>已存入项目 · 可在项目页查看和分享</view>
+  </block>
+  <block wx:for="{{groups}}" wx:key="key">
+    <view class="group-head">
+      <image class="gh-ic-img" src="{{item.icon}}" mode="aspectFit" />
+      <view class="gh-t">{{item.title}}</view>
+      <view class="gh-count">{{item.items.length}}项</view>
+    </view>    <view class="card mat-group">
+      <view class="mat-card" wx:for="{{item.items}}" wx:for-item="m" wx:key="name">
+        <view class="mat-row">
+          <view class="mat-left">
+            <view class="mat-name">{{m.name}}</view>
+            <view class="mat-unit">{{m.unit}}</view>
+            <view class="mat-note">{{m.note}} · {{m.brand}}</view>
+          </view>
+          <view class="mat-right">
+            <view class="mat-num">{{m.num}}</view>
+            <view class="mat-price" wx:if="{{m.price}}">参考 {{m.price}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>
+
+<!-- 底部操作栏（仅结果页显示） -->
+<view class="action-bar" wx:if="{{!notFound && showResult}}">
+  <view class="ab-primary" bindtap="copyList" hover-class="ab-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="复制材料清单文字，可直接粘贴发送">
+    <text>复制清单</text>
+    <text class="ab-arrow" aria-hidden="true">›</text>
+  </view>
+  <view class="ab-icon" bindtap="goMeasure" hover-class="ab-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="进入现场量房">
+    <text>现场量房</text>
+  </view>
+  <view class="ab-icon" bindtap="goQuote" hover-class="ab-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="进入装修报价">
+    <text>装修报价</text>
+  </view>
+  <view class="ab-icon" bindtap="exportMaterial" hover-class="ab-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="导出材料清单 Excel 表格">
+    <text>导出表格</text>
+  </view>
+</view>

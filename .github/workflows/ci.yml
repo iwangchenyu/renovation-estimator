@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  miniprogram:
+    name: Lint, Test & Validate
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: npm ci
+
+    # 闸门数字在 package.json 的 lint:ci 里，存量是历史遗留的空 .catch()，
+    # 修掉一处就往下调，新增告警一律拦下。
+    - name: Lint JavaScript
+      run: npm run lint:ci
+
+    # 测试代码只拦错误不拦告警：桩函数天然大量空实现与未用变量，
+    # 用告警预算卡它只会逼人去关规则，拦不住真问题。
+    - name: Lint tests
+      run: npm run lint:tests
+
+    - name: Run unit tests
+      run: npm test
+
+    - name: Validate structure
+      run: npm run validate
+
+    # 主包与单个分包各不超过 2MB。原来只拦单文件超标，
+    # 主包总量超了照样绿灯，直到上传才被微信拒绝。
+    - name: Check package size
+      run: npm run check:package
+
+  server:
+    name: PHP Syntax
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    # 与线上 php-cgi-82.sock 同版本
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.2'
+        coverage: none
+
+    - name: Check PHP syntax
+      run: |
+        # php -l 语法出错时退出码非 0，find 会把它透传成整个步骤失败
+        find server -name '*.php' -exec php -l {} \;

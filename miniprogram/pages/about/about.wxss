@@ -1,0 +1,90 @@
+.page { padding: 0 0 calc(24rpx + env(safe-area-inset-bottom)); background: var(--bg-primary); min-height: 100vh; }
+.hero {
+  background: linear-gradient(160deg, var(--accent-color), var(--accent-bright));
+  padding: 72rpx 40rpx 88rpx; text-align: center;
+  border-radius: 0 0 40rpx 40rpx;
+}
+.logo {
+  width: 128rpx; height: 128rpx; border-radius: 28rpx;
+  background: var(--bg-card); box-shadow: 0 8rpx 24rpx rgba(0,0,0,0.2);
+}
+.name { font-size: 40rpx; font-weight: 700; color: var(--on-accent); margin-top: 24rpx; }
+.slogan { font-size: 24rpx; color: var(--on-accent-soft); margin-top: 8rpx; }
+
+.content { padding: 24rpx; margin-top: -48rpx; position: relative; }
+.section-t { font-size: 28rpx; font-weight: 600; margin: 8rpx 0 12rpx; color: var(--text-primary); }
+.p { font-size: 26rpx; color: var(--text-body); line-height: 1.7; white-space: pre-line; }
+
+.card {
+  background: var(--bg-card); border-radius: 24rpx; padding: 28rpx;
+  margin-bottom: 20rpx; box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.04);
+}
+
+/* 数据徽标 */
+.meta-row { display: flex; margin-top: 24rpx; background: var(--bg-section); border-radius: 16rpx; padding: 20rpx 0; }
+.meta-item { flex: 1; text-align: center; }
+.meta-num { font-size: 34rpx; font-weight: 700; color: var(--accent-color); }
+.meta-label { font-size: 24rpx; color: var(--text-secondary); margin-top: 4rpx; }
+
+/* 核心优势宫格 */
+.adv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16rpx; }
+.adv-item {
+  width: auto; box-sizing: border-box; background: var(--bg-card); border-radius: 20rpx;
+  padding: 28rpx 20rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.04);
+}
+.adv-ic-img {
+  width: 64rpx; height: 64rpx; padding: 8rpx; box-sizing: border-box;
+  border-radius: 18rpx; background: var(--icon-tile); margin-bottom: 16rpx;
+}
+.adv-t { font-size: 26rpx; font-weight: 600; color: var(--text-primary); }
+.adv-d { font-size: 24rpx; color: var(--text-secondary); margin-top: 6rpx; line-height: 1.4; }
+
+/* 施工流程时间轴 */
+.flow-step { display: flex; align-items: flex-start; padding: 16rpx 0; position: relative; }
+.flow-step + .flow-step::before {
+  content: ''; position: absolute; left: 26rpx; top: 0; bottom: 0;
+  width: 2rpx; background: var(--accent-border);
+}
+.fs-num {
+  width: 52rpx; height: 52rpx; border-radius: 50%;
+  background: var(--accent-color); color: var(--on-accent);
+  font-size: 24rpx; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-right: 20rpx;
+  position: relative; z-index: 1;
+}
+.fs-body { flex: 1; padding-top: 2rpx; }
+.fs-t { font-size: 26rpx; font-weight: 600; color: var(--text-primary); }
+.fs-d { font-size: 24rpx; color: var(--text-secondary); margin-top: 4rpx; line-height: 1.4; }
+
+/* 质量保障 */
+.q-item { display: flex; align-items: center; padding: 18rpx 0; }
+.q-item + .q-item { border-top: 1rpx solid var(--bg-section); }
+.q-ic-img {
+  width: 64rpx; height: 64rpx; padding: 8rpx; box-sizing: border-box;
+  border-radius: 18rpx; background: var(--icon-tile);
+  margin-right: 20rpx; flex-shrink: 0;
+}
+.q-t { font-size: 26rpx; font-weight: 600; color: var(--text-primary); }
+.q-d { font-size: 24rpx; color: var(--text-secondary); margin-top: 4rpx; }
+
+.contact { text-align: center; }
+.phone {
+  font-size: 40rpx; font-weight: 700; color: var(--accent-color); letter-spacing: 1rpx;
+  min-height: 88rpx;
+  display: flex; align-items: center; justify-content: center;
+}
+.hint { font-size: 24rpx; color: var(--text-tertiary); margin-top: 8rpx; }
+
+.privacy-link { text-align: center; font-size: 24rpx; color: var(--text-secondary); padding: 32rpx 0 16rpx; }
+.feedback-link {
+  text-align: center; font-size: 24rpx; color: var(--text-secondary);
+  min-height: 76rpx;
+  display: flex; align-items: center; justify-content: center;
+}
+.edit-link {
+  text-align: center; font-size: 24rpx; color: var(--text-tertiary);
+  min-height: 64rpx;
+  display: flex; align-items: center; justify-content: center;
+}

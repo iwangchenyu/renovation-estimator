@@ -1,0 +1,109 @@
+.page { padding: 24rpx 24rpx 220rpx; background: var(--bg-primary); min-height: 100vh; }
+.page-title { font-size: 40rpx; font-weight: 700; color: var(--text-primary); }
+.page-desc { font-size: 24rpx; color: var(--text-secondary); margin: 8rpx 0 24rpx; line-height: 1.5; }
+
+.card { background: var(--bg-card); border-radius: 28rpx; padding: 32rpx 28rpx; margin-bottom: 20rpx; box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.04); }
+
+.field { margin-bottom: 16rpx; }
+.label { font-size: 24rpx; color: var(--text-tertiary); margin-bottom: 8rpx; }
+.input { background: var(--bg-input); border-radius: 14rpx; padding: 18rpx 20rpx; font-size: 28rpx; }
+.picker { background: var(--bg-input); border-radius: 14rpx; padding: 18rpx 20rpx; font-size: 28rpx; }
+
+.size-grid { display: flex; gap: 16rpx; }
+.size-grid .field { flex: 1; }
+
+.cat-title { font-size: 28rpx; font-weight: 600; margin: 28rpx 0 12rpx; color: var(--text-primary); }
+
+.group-title { font-size: 26rpx; font-weight: 600; color: var(--accent-color); margin: 24rpx 0 12rpx; }
+/* 分组标题栏 */
+.group-head {
+  display: flex; align-items: center; gap: 12rpx;
+  margin: 24rpx 8rpx 12rpx;
+}
+.gh-ic-img {
+  width: 40rpx; height: 40rpx; padding: 5rpx; box-sizing: border-box;
+  border-radius: 12rpx; background: var(--icon-tile);
+  flex-shrink: 0;
+}
+.gh-t { font-size: 28rpx; font-weight: 700; color: var(--text-primary); flex: 1; }
+.gh-count {
+  font-size: 24rpx; color: var(--text-secondary);
+  background: var(--bg-section); border-radius: 10rpx;
+  padding: 4rpx 14rpx;
+}
+.mat-group { padding: 8rpx 28rpx; }
+.mat-card { padding: 20rpx 0; border-bottom: 1rpx solid var(--bg-section); }
+.mat-card:last-child { border-bottom: none; }
+.mat-row { display: flex; justify-content: space-between; align-items: center; }
+.mat-left { flex: 1; margin-right: 16rpx; }
+.mat-name { font-size: 28rpx; font-weight: 600; color: var(--text-primary); }
+.mat-unit { font-size: 24rpx; color: var(--text-secondary); margin-top: 6rpx; }
+.mat-note { font-size: 24rpx; color: var(--text-secondary); margin-top: 4rpx; }
+.mat-right { text-align: right; flex-shrink: 0; }
+.mat-num { font-size: 30rpx; font-weight: 700; color: var(--accent-color); }
+.mat-price { font-size: 24rpx; color: var(--warn-strong); margin-top: 6rpx; }
+
+.summary { background: var(--accent-light); color: var(--accent-color); padding: 16rpx 20rpx; border-radius: 14rpx; font-size: 24rpx; margin: 20rpx 0; text-align: center; }
+.loss-tip {
+  display: flex; align-items: flex-start; gap: 8rpx;
+  background: var(--warn-bg); color: var(--warn-text);
+  padding: 14rpx 20rpx; border-radius: 12rpx; font-size: 24rpx;
+  margin: 0 0 16rpx; line-height: 1.5;
+}
+.loss-ic { width: 28rpx; height: 28rpx; flex-shrink: 0; margin-top: 2rpx; }
+
+.scope-row { display: flex; justify-content: space-between; gap: 16rpx; }
+.scope-card {
+  flex: 1; border: 2rpx solid var(--border-color); border-radius: 20rpx; padding: 28rpx 24rpx;
+  background: var(--bg-card); transition: all 0.2s;
+}
+.scope-card.on { border-color: var(--accent-color); background: var(--accent-light); box-shadow: 0 4rpx 16rpx var(--accent-shadow-weak); }
+.scope-t { font-size: 28rpx; font-weight: 600; color: var(--text-primary); }
+.scope-d { font-size: 24rpx; color: var(--text-secondary); margin-top: 8rpx; line-height: 1.4; }
+
+.stepper { display: flex; align-items: center; background: var(--bg-input); border-radius: 16rpx; padding: 6rpx; }
+.step { width: 64rpx; height: 64rpx; line-height: 64rpx; text-align: center; background: var(--bg-card); border-radius: 12rpx; font-size: 36rpx; color: var(--accent-color); font-weight: 600; }
+/* 到界就看出不能点：与「界面设置」页排序控件同一套置灰（走查 #6） */
+.step.dim { color: var(--border-color); }
+.step-val { flex: 1; text-align: center; font-size: 32rpx; font-weight: 600; color: var(--text-primary); }
+
+.chips { display: flex; flex-wrap: wrap; }
+.chip { padding: 14rpx 28rpx; background: var(--bg-input); border-radius: 16rpx; margin: 0 12rpx 12rpx 0; font-size: 26rpx; color: var(--text-body); }
+.chip.on { background: var(--accent-color); color: var(--on-accent); box-shadow: 0 4rpx 12rpx var(--accent-shadow); }
+
+
+/* 空间精算输入 */
+.mini-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12rpx; }
+.mini-f {
+  box-sizing: border-box;
+  background: var(--bg-input); border-radius: 14rpx; padding: 12rpx 16rpx;
+  font-size: 24rpx; color: var(--text-tertiary);
+}
+.mini-f input { font-size: 26rpx; color: var(--text-primary); margin-top: 4rpx; }
+.lay-tip {
+  margin-top: 12rpx; padding: 12rpx 16rpx; border-radius: 12rpx;
+  background: var(--bg-section); color: var(--text-secondary);
+  font-size: 24rpx; line-height: 1.5;
+}
+
+.fine { font-size: 24rpx; color: var(--text-tertiary); text-align: center; margin-top: 20rpx; }
+
+/* 未关联项目时的存档引导 */
+.save-project {
+  background: var(--bg-card); border: 1rpx solid var(--accent-border); border-radius: 20rpx;
+  padding: 24rpx; margin: 16rpx 0;
+}
+.sp-tip { font-size: 24rpx; color: var(--text-secondary); line-height: 1.6; }
+.sp-btn {
+  margin-top: 16rpx; min-height: 76rpx;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--accent-light); color: var(--accent-color); font-size: 28rpx; font-weight: 600;
+  border-radius: 14rpx;
+}
+/* 只有 .kept 这一支真的能点（重新归档），另一支是纯状态文字，不跟着撑高 */
+.saved-project.kept {
+  color: var(--accent-color);
+  display: flex; align-items: center; justify-content: center;
+  min-height: max(88rpx, 44px);
+}
+.saved-project { text-align: center; font-size: 24rpx; color: var(--success-color); margin: 16rpx 0; }

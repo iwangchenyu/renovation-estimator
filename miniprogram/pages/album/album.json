@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "项目相册",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "@bgColor",
+  "backgroundTextStyle": "@bgTxtStyle"
+}

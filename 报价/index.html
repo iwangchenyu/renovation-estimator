@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>翻新报价估算器</title>
+  <link rel="stylesheet" href="./assets/style.css" />
+</head>
+<body>
+  <div class="page">
+
+    <!-- 表单视图 -->
+    <section id="view-form" class="view">
+      <h1 class="page-title">翻新报价估算</h1>
+      <p class="page-desc">先选翻新范围，再按对应尺寸估算翻新参考预算，结果仅供参考，实际费用以现场核算为准。</p>
+
+      <!-- 范围选择 -->
+      <div class="field">
+        <label class="field-label">选择翻新范围</label>
+        <div class="scope-cards" id="scope-cards">
+          <button type="button" class="scope-card" data-scope="whole">
+            <div class="scope-title">整体装修</div>
+            <div class="scope-desc">整屋重装，选新房/旧房，按建面或空间面积估算</div>
+          </button>
+          <button type="button" class="scope-card" data-scope="local">
+            <div class="scope-title">局部翻新</div>
+            <div class="scope-desc">只改厨房/卫生间/墙面/地面，按空间尺寸算</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- ===== 整体翻新面板 ===== -->
+      <div id="whole-panel" class="panel hidden">
+        <div class="group-card">
+          <div class="field">
+            <label class="field-label">房屋类型（旧房自动含拆除清运，新房不含）</label>
+            <div class="chip-group" id="wh-house-group">
+              <button type="button" class="chip chip-on" data-key="old">旧房翻新（含拆除清运）</button>
+              <button type="button" class="chip" data-key="new">新房装修（无拆除）</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-card">
+          <div class="field">
+            <label class="field-label">承包方式（全包含主材，半包仅人工+辅材）</label>
+            <div class="chip-group" id="wh-mode-group">
+              <button type="button" class="chip chip-on" data-key="full">全包（含主材）</button>
+              <button type="button" class="chip" data-key="half">半包（人工+辅材）</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">主材档次（用于全包参考估算）</label>
+            <div class="chip-group" id="wh-grade-group">
+              <button type="button" class="chip" data-key="eco">经济实用</button>
+              <button type="button" class="chip chip-on" data-key="mid">中档品质</button>
+              <button type="button" class="chip" data-key="lux">高档用材</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-card">
+          <div class="field">
+            <label class="field-label">面积录入方式（二选一）</label>
+            <div class="chip-group" id="wh-input-group">
+              <button type="button" class="chip chip-on" data-key="build">按建筑面积</button>
+              <button type="button" class="chip" data-key="detail">按空间面积精算</button>
+            </div>
+          </div>
+
+          <div class="field" id="wh-build-block">
+            <label class="field-label">房屋建筑面积（㎡）</label>
+            <div class="stepper">
+              <button type="button" class="step-btn" id="wh-area-minus" aria-label="减少面积">-</button>
+              <input type="number" id="wh-area" class="step-value" min="20" max="300" step="1" value="80" inputmode="numeric" />
+              <button type="button" class="step-btn" id="wh-area-plus" aria-label="增加面积">+</button>
+            </div>
+          </div>
+
+          <div class="field hidden" id="wh-detail-block">
+            <label class="field-label">填写各空间面积（㎡）</label>
+            <div class="mini-grid">
+              <label class="mini-field">厨房面积<input type="number" id="wh-kitchen" class="mini-input" min="0" step="0.1" placeholder="㎡" inputmode="numeric" /></label>
+              <label class="mini-field">卫生间面积<input type="number" id="wh-bath" class="mini-input" min="0" step="0.1" placeholder="㎡" inputmode="numeric" /></label>
+              <label class="mini-field">客厅卧室地面<input type="number" id="wh-living" class="mini-input" min="0" step="0.1" placeholder="㎡" inputmode="numeric" /></label>
+              <label class="mini-field">阳台面积<input type="number" id="wh-balcony" class="mini-input" min="0" step="0.1" placeholder="㎡" inputmode="numeric" /></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">卫生间数量</label>
+            <div class="stepper">
+              <button type="button" class="step-btn" id="wh-bath-minus" aria-label="减少卫生间">-</button>
+              <input type="number" id="wh-bath-count" class="step-value" min="1" max="3" step="1" value="1" inputmode="numeric" />
+              <button type="button" class="step-btn" id="wh-bath-plus" aria-label="增加卫生间">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 局部翻新面板 ===== -->
+      <div id="local-panel" class="panel hidden">
+        <div class="group-card">
+          <div class="field">
+            <label class="field-label">承包方式（全包含主材，半包仅人工+辅材）</label>
+            <div class="chip-group" id="lc-mode-group">
+              <button type="button" class="chip chip-on" data-key="full">全包（含主材）</button>
+              <button type="button" class="chip" data-key="half">半包（人工+辅材）</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">主材档次（用于全包参考估算）</label>
+            <div class="chip-group" id="lc-grade-group">
+              <button type="button" class="chip" data-key="eco">经济实用</button>
+              <button type="button" class="chip chip-on" data-key="mid">中档品质</button>
+              <button type="button" class="chip" data-key="lux">高档用材</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="group-card">
+          <div class="field">
+            <label class="field-label">选择要翻新的空间（可多选）</label>
+            <div class="chip-group" id="lc-space-group">
+              <button type="button" class="chip" data-key="kitchen">厨房改造</button>
+              <button type="button" class="chip" data-key="bath">卫生间改造</button>
+              <button type="button" class="chip" data-key="wall">墙面翻新</button>
+              <button type="button" class="chip" data-key="floor">地面铺砖</button>
+            </div>
+          </div>
+          <div id="lc-dims" class="field"></div>
+        </div>
+      </div>
+
+      <button type="button" class="primary-btn" id="calc-btn">估算参考预算</button>
+      <p class="fine-print">本工具仅给出市场参考区间，不构成报价承诺；实际费用受房屋现状、材料选择、拆改难度影响，请结合现场实际核算。</p>
+    </section>
+
+    <!-- 结果视图 -->
+    <section id="view-result" class="view hidden">
+      <h1 class="page-title">你的参考预算</h1>
+
+      <div id="summary-bar" class="summary-bar hidden"></div>
+
+      <div class="result-card">
+        <div class="result-label" id="result-label">全包参考区间（含主材）</div>
+        <div class="result-range" id="result-range">—</div>
+        <div class="result-mid" id="result-mid"></div>
+      </div>
+
+      <div class="result-card result-card-alt" id="half-card">
+        <div class="result-label">半包参考（人工+辅材，不含主材）</div>
+        <div class="result-range result-range-sm" id="half-range">—</div>
+        <div class="result-mid">供与全包对比参考</div>
+      </div>
+
+      <div class="detail-card">
+        <div class="detail-title">费用构成明细</div>
+        <ul class="detail-list" id="detail-list"></ul>
+      </div>
+
+      <div class="detail-card">
+        <div class="detail-title">报价口径说明</div>
+        <ul class="trust-list">
+          <li>半包含人工与辅材：日丰水管、津成电缆、雨虹柔性防水、雨虹瓷砖粘合剂、立邦净味漆、海螺水泥、泰山石膏板、公牛开关</li>
+          <li>半包不含：橱柜、洁具、门、地板、灯具、开关面板、家具等主材，需业主自购或另计</li>
+          <li>全包在半包基础上按主材经验系数宽估，不作为签约依据</li>
+        </ul>
+      </div>
+
+      <button type="button" class="ghost-btn" id="back-btn">重新估算</button>
+    </section>
+
+  </div>
+
+  <!-- 底部固定 CTA（仅表单页显示） -->
+  <div class="cta-bar hidden" id="cta-bar">
+    <button type="button" class="primary-btn" id="cta-bar-btn">估算参考预算</button>
+  </div>
+
+  <script src="./assets/main.js"></script>
+</body>
+</html>

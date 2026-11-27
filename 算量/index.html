@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>装修材料用量计算器</title>
+  <link rel="stylesheet" href="./assets/style.css" />
+</head>
+<body>
+  <div class="page">
+
+    <section id="view-form" class="view">
+      <h1 class="page-title">装修材料用量估算</h1>
+      <p class="page-desc">选整体或局部，填面积、选规格，直接算出瓷砖片数/箱数、乳胶漆桶数、防水用量，供采购参考。</p>
+
+      <!-- 模式切换 -->
+      <div class="field">
+        <label class="field-label">选择估算方式</label>
+        <div class="scope-cards">
+          <button type="button" class="scope-card scope-on" data-mode="whole">
+            <div class="scope-title">整体估算</div>
+            <div class="scope-desc">整屋翻新，按建筑面积估算全部材料用量</div>
+          </button>
+          <button type="button" class="scope-card" data-mode="local">
+            <div class="scope-title">局部估算</div>
+            <div class="scope-desc">只改厨房 / 卫生间 / 墙面 / 地面，按实测面积估算</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- ===== 整体面板 ===== -->
+      <div id="whole-panel" class="panel">
+        <div class="group-card">
+          <div class="field">
+            <label class="field-label">房屋建筑面积（㎡）</label>
+            <div class="stepper">
+              <button type="button" class="step-btn" id="area-minus">-</button>
+              <input type="number" id="area" class="step-value" min="20" max="300" step="1" value="80" inputmode="numeric" />
+              <button type="button" class="step-btn" id="area-plus">+</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">卫生间数量</label>
+            <div class="stepper">
+              <button type="button" class="step-btn" id="bath-minus">-</button>
+              <input type="number" id="bath-count" class="step-value" min="1" max="3" step="1" value="1" inputmode="numeric" />
+              <button type="button" class="step-btn" id="bath-plus">+</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">厨卫实测地面面积（选填，㎡）</label>
+            <input type="number" id="kw-floor" class="input-plain" min="1" max="80" step="0.5" placeholder="留空按建筑面积经验估算" inputmode="numeric" />
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label class="field-label">厨卫实测墙面面积（选填，㎡）</label>
+            <input type="number" id="kw-wall" class="input-plain" min="1" max="200" step="0.5" placeholder="留空按地面2.5倍估算" inputmode="numeric" />
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 局部面板 ===== -->
+      <div id="local-panel" class="panel hidden">
+        <div class="group-card">
+          <div class="field">
+            <label class="field-label">选择要翻新的空间（单选）</label>
+            <div class="chip-group" id="local-space-group">
+              <button type="button" class="chip chip-on" data-key="kitchen">厨房改造</button>
+              <button type="button" class="chip" data-key="bath">卫生间改造</button>
+              <button type="button" class="chip" data-key="wall">墙面翻新</button>
+              <button type="button" class="chip" data-key="floor">地面铺砖</button>
+            </div>
+          </div>
+          <div class="field" id="lfloor-field">
+            <label class="field-label" id="lfloor-label">地面面积（㎡）</label>
+            <div class="stepper">
+              <button type="button" class="step-btn" id="lf-minus">-</button>
+              <input type="number" id="l-floor" class="step-value" min="1" max="80" step="0.5" value="6" inputmode="numeric" />
+              <button type="button" class="step-btn" id="lf-plus">+</button>
+            </div>
+          </div>
+          <div class="field" id="lwall-field" style="margin-bottom:0">
+            <label class="field-label" id="lwall-label">墙面面积（㎡，卫生间/厨房展开墙面积）</label>
+            <div class="stepper">
+              <button type="button" class="step-btn" id="lw-minus">-</button>
+              <input type="number" id="l-wall" class="step-value" min="1" max="200" step="0.5" value="18" inputmode="numeric" />
+              <button type="button" class="step-btn" id="lw-plus">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 材料参数（按整体/局部空间动态显隐） ===== -->
+      <div class="group-card">
+        <div class="field" id="f-lay">
+          <label class="field-label">铺贴方式</label>
+          <div class="chip-group" id="lay-group">
+            <button type="button" class="chip chip-on" data-key="straight">正铺</button>
+            <button type="button" class="chip" data-key="diagonal">斜铺（损耗更高）</button>
+          </div>
+        </div>
+        <div class="field" id="f-floortile">
+          <label class="field-label">地砖规格（客餐厅 / 局部地面）</label>
+          <select class="select" id="floor-tile">
+            <option value="400x400" selected>400×400（厨卫墙地通铺主流）</option>
+            <option value="600x600">600×600（经济 / 客餐厅）</option>
+            <option value="800x800">800×800（客餐厅主流）</option>
+            <option value="600x1200">600×1200（大板）</option>
+            <option value="750x1500">750×1500（大板通铺）</option>
+            <option value="300x300">300×300（传统防滑小砖）</option>
+          </select>
+        </div>
+        <div class="field" id="f-walltile">
+          <label class="field-label">墙砖规格（厨卫墙面）</label>
+          <select class="select" id="wall-tile">
+            <option value="400x800" selected>400×800（厨卫主流中板）</option>
+            <option value="300x600">300×600（常用）</option>
+            <option value="600x1200">600×1200（大板上墙）</option>
+          </select>
+        </div>
+        <div class="field" id="f-paint" style="margin-bottom:0">
+          <label class="field-label">乳胶漆包装（整屋选18L更划算）</label>
+          <div class="chip-group" id="paint-pack-group">
+            <button type="button" class="chip chip-on" data-key="18">18L 大桶（整屋）</button>
+            <button type="button" class="chip" data-key="5">5L 小桶（局部补漆）</button>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="primary-btn" id="calc-btn">估算材料用量</button>
+      <p class="fine-print">按通用经验系数与官方涂布率估算，含合理施工损耗；瓷砖每箱片数各厂家不同，已向上取整到整箱，结果为采购参考，不构成报价，请结合现场实际核算。</p>
+    </section>
+
+    <!-- 结果视图 -->
+    <section id="view-result" class="view hidden">
+      <h1 class="page-title">材料用量参考</h1>
+      <div class="summary-bar" id="summary-bar"></div>
+      <div id="mat-results"></div>
+
+      <div class="result-actions">
+        <button type="button" class="ghost-btn" id="copy-btn">复制材料采购清单</button>
+        <button type="button" class="ghost-btn" id="img-btn">生成清单图片</button>
+      </div>
+
+      <div class="detail-card">
+        <div class="detail-title">常用选材参考</div>
+        <ul class="trust-list">
+          <li>水管：日丰管（冷水20/热水25），水路走顶；电线：津成国标（照明1.5/插座2.5/空调4²）</li>
+          <li>防水：雨虹柔性防水两遍；贴砖：雨虹瓷砖粘合剂、海螺水泥</li>
+          <li>墙面：奥维环保腻子2-3遍、立邦净味漆三遍；石膏板泰山、龙骨50国标</li>
+        </ul>
+      </div>
+
+      <button type="button" class="ghost-btn" id="back-btn">重新估算</button>
+    </section>
+
+  </div>
+
+  <div class="cta-bar hidden" id="cta-bar">
+    <button type="button" class="primary-btn" id="cta-bar-btn">估算材料用量</button>
+  </div>
+
+  <!-- 清单图片预览弹层 -->
+  <div class="img-modal hidden" id="img-modal">
+    <div class="img-modal-mask" id="img-close"></div>
+    <div class="img-modal-body">
+      <img id="img-preview" alt="材料采购清单" />
+      <div class="img-modal-actions">
+        <a class="primary-btn" id="img-download" download="材料采购清单.png">保存图片</a>
+        <button type="button" class="ghost-btn" id="img-cancel">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./assets/main.js"></script>
+</body>
+</html>

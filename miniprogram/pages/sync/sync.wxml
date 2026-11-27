@@ -1,0 +1,67 @@
+<page-meta page-style="{{themeStyle}}" />
+<view class="page">
+  <!-- 头部 -->
+  <view class="head-card">
+    <view class="head-t">云端同步（可选）</view>
+    <view class="head-sub">进入小程序会自动微信登录；首次保存项目时询问是否同步。开启后换手机、重装小程序也能找回项目</view>
+  </view>
+
+  <!-- 与「数据迁移」的分工放在首屏：两页都算备份，管的却不是同一批东西，
+       以前只能靠迁移页使用说明第 3 条自证，用户看完还是不知道该点哪个。 -->
+  <view class="diff-card" bindtap="goMigration" hover-class="diff-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="去数据迁移页，手动导出 JSON 备份文件">
+    <view class="diff-head">
+      <text class="diff-t">这一页只管自动备份</text>
+      <text class="diff-go">手动导出 ›</text>
+    </view>
+    <view class="diff-d">云端同步是自动的，项目与照片一起上云，只在当前微信账号的设备之间生效。要把数据打包成 JSON 备份文件拷到别的手机或电脑（含公司配置，不含照片），走「数据迁移」。</view>
+  </view>
+
+  <!-- 当前状态 -->
+  <view class="state-card {{syncOn ? '' : 'unbound'}}">
+    <view class="state-ic">
+      <image class="state-ic-img" src="{{syncOn ? '/assets/ic-check-white.png' : '/assets/ic-alert-white.png'}}" mode="aspectFit" />
+    </view>
+    <view class="state-info">
+      <view class="state-t">{{syncOn ? '云同步已开启' : (bound ? '云同步已关闭' : '云同步未开启')}}</view>
+      <view class="state-d">
+        {{syncOn ? '保存项目会自动上传云端，可在同一微信的设备间同步' : (bound ? '已登录，但项目与照片仍只保存在本机' : '客户资料与照片目前仅保存在本机')}}
+      </view>
+    </view>
+  </view>
+
+  <block wx:if="{{!syncOn}}">
+    <view wx:if="{{switched}}" class="switch-warn">
+      检测到当前微信与上次登录的不同。为避免把上一位微信的项目上传到当前账号，云同步已暂停，本机数据未上传。确认当前微信无误后，可勾选下方同意并重新开启。
+    </view>
+    <view class="sec-t">开启方式</view>
+    <view class="opt-card">
+      <view class="opt-radio on"><view class="opt-dot"></view></view>
+      <view class="opt-body">
+        <view class="opt-t">{{bound ? '微信已登录' : '微信登录'}}</view>
+        <view class="opt-d">使用当前微信身份识别，不需要手机号或口令；换设备登录同一微信即可找回</view>
+      </view>
+    </view>
+
+    <checkbox-group class="form-card" bindchange="onAgreeChange">
+      <label class="agree-row">
+        <checkbox value="1" checked="{{agreed}}" color="{{themeAccent}}" />
+        <text class="agree-text">我已阅读并同意《隐私政策》，了解开启同步后客户姓名、电话、地址、量房照片与报价将上传至 app.mqs.net</text>
+      </label>
+      <view class="privacy-link" bindtap="openPrivacy">查看隐私政策</view>
+    </checkbox-group>
+
+    <view class="btn-primary {{agreed ? '' : 'disabled'}}" bindtap="wechatBind" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="{{bound ? '开启云同步' : '微信登录并开启云同步'}}">{{bound ? '开启云同步' : '微信登录并开启同步'}}</view>
+  </block>
+
+  <block wx:else>
+    <view class="btn-primary" bindtap="syncNow" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="立即同步本机与云端数据">立即同步</view>
+    <view class="unbind-btn" bindtap="doUnbind">关闭云同步（云端数据保留）</view>
+  </block>
+
+  <!-- 说明 -->
+  <view class="note">
+    开启后：保存项目自动上推云端；同一微信的其他设备可拉取。关闭同步只停上传与拉取，不清除本机登录，也不删除云端数据。
+    <text wx:if="{{syncOn}}" class="note-accent">上次同步：{{lastSync || '尚未同步'}}</text>
+    <view class="note-delete" bindtap="deleteCloudTip">如何删除云端数据？</view>
+  </view>
+</view>

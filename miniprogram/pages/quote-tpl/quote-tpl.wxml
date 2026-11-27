@@ -1,0 +1,136 @@
+<page-meta page-style="{{themeStyle}}" />
+<view class="page">
+  <view class="head-card">
+    <view class="head-t">报价单模板</view>
+    <view class="head-sub">调整标题、商务条款、合同备注，以及 Excel 明细版的字号与厨卫阳分列</view>
+  </view>
+
+  <view class="tip" wx:if="{{bound && checking}}">正在读取公司配置...</view>
+  <view class="tip" wx:elif="{{bound && !canEdit}}">报价单模板随公司统一下发，只有管理员可以修改。当前为只读预览。</view>
+  <view class="tip" wx:else>模板随公司统一下发：开启云同步后，管理员保存的模板所有同事同步生效。标题对 Excel 和图片版同时生效；商务条款与合同备注是你公司自己的口径，默认文案仅供参考，请按实际能兑现的改；字号、分列只作用于 Excel 明细版。</view>
+
+  <view class="card" id="sec-preview">
+    <view class="card-title">示例预览</view>
+    <view class="pv">
+      <view class="pv-title" style="font-size:{{pvTitleFs}}rpx">{{pvTitle}}</view>
+      <view class="pv-meta" style="font-size:{{pvMetaFs}}rpx">项目：示例三居 · 建筑面积 89㎡ · 全包 · 中档</view>
+      <view class="pv-group" wx:for="{{pvGroups}}" wx:key="*this">
+        <view class="pv-gt" style="font-size:{{pvBodyFs}}rpx">{{item}}</view>
+        <view class="pv-row" wx:for="{{pvItems}}" wx:for-item="r" wx:key="*this">
+          <text style="font-size:{{pvBodyFs}}rpx">{{r}}</text>
+          <text style="font-size:{{pvBodyFs}}rpx">— 元</text>
+        </view>
+      </view>
+      <view class="pv-terms" wx:if="{{terms}}" style="font-size:{{pvBodyFs}}rpx">附商务条款与 {{pvNoteCount}} 条合同备注</view>
+      <view class="pv-terms off" wx:else style="font-size:{{pvBodyFs}}rpx">不附商务条款</view>
+      <view class="pv-terms" wx:if="{{terms && pvWarranty}}" style="font-size:{{pvBodyFs}}rpx">保修：{{pvWarranty}}</view>
+    </view>
+    <view class="t-hint">只示意排版与项目分组，颜色随界面主题，不代表导出配色；金额为示例。</view>
+  </view>
+
+  <view class="card" id="sec-title">
+    <view class="card-title">表头标题</view>
+    <input
+      class="t-input"
+      value="{{title}}"
+      maxlength="30"
+      placeholder="{{titlePh}}"
+      disabled="{{!canEdit}}"
+      bindinput="onTitle"
+      aria-label="报价单标题" />
+    <view class="t-hint">留空则按公司信息自动生成，例如「XX装修报价表」；图片版报价单也用这个标题。</view>
+  </view>
+
+  <view class="card" id="sec-terms">
+    <view class="card-title">商务条款</view>
+    <view class="t-hint">按你公司的实际口径填。留空的那一行报价单上就不出现——模板不替你向业主承诺工期、付款比例或质保。</view>
+
+    <view class="t-label">工期</view>
+    <input class="t-input" value="{{duration}}" maxlength="60"
+      placeholder="留空则不写工期" disabled="{{!canEdit}}"
+      bindinput="onDuration" aria-label="工期" />
+
+    <view class="t-label">付款方式</view>
+    <input class="t-input" value="{{payment}}" maxlength="80"
+      placeholder="留空则不写付款方式" disabled="{{!canEdit}}"
+      bindinput="onPayment" aria-label="付款方式" />
+
+    <view class="t-label">保修年限</view>
+    <input class="t-input" value="{{warranty}}" maxlength="60"
+      placeholder="留空则报价单不写保修年限" disabled="{{!canEdit}}"
+      bindinput="onWarranty" aria-label="保修年限" />
+
+    <view class="t-label">变更与增项</view>
+    <input class="t-input" value="{{change}}" maxlength="120"
+      placeholder="留空则不写变更与增项" disabled="{{!canEdit}}"
+      bindinput="onChange" aria-label="变更与增项" />
+
+    <view class="t-label">税金口径</view>
+    <input class="t-input" value="{{tax}}" maxlength="60"
+      placeholder="留空则费用说明不写税金" disabled="{{!canEdit}}"
+      bindinput="onTax" aria-label="税金口径" />
+    <view class="t-hint">工期、付款方式、保修、变更与增项写进 Excel 商务条款，付款方式与保修同时显示在报价页费用说明；税金口径显示在费用说明和 Excel 费用部分的税金行，税率取文案里的百分数。下方备注第 11 格是另一段文字，改一处记得改另一处。单个项目自己填了工期时以项目为准。</view>
+  </view>
+
+  <view class="card" id="sec-notes">
+    <view class="card-title-row">
+      <text class="card-title">合同备注</text>
+      <text class="only-excel">仅 Excel 明细版</text>
+      <text class="t-reset" wx:if="{{canEdit}}" bindtap="resetNotes" hover-class="hover" hover-stay-time="80" aria-role="button" aria-label="恢复默认合同备注">恢复默认</text>
+    </view>
+    <view class="t-hint">清空某条就不印那条，序号自动重排。写「{公司}」的地方导出时会替换成你的品牌名，没填品牌则替换成「乙方」。材料品牌、减项罚则、增项单价、税率都在下面，请按你公司的实际口径改。</view>
+    <view class="note-row" wx:for="{{noteList}}" wx:key="k">
+      <text class="note-i">{{item.k + 1}}</text>
+      <textarea class="note-area" value="{{item.text}}" maxlength="300" auto-height
+        placeholder="留空则不印这一条" disabled="{{!canEdit}}"
+        data-i="{{item.k}}" bindinput="onNote" aria-label="第{{item.k + 1}}条合同备注" />
+    </view>
+  </view>
+
+  <view class="card" id="sec-fontsize">
+    <view class="card-title-row">
+      <text class="card-title">正文字号</text>
+      <text class="only-excel">仅 Excel 明细版</text>
+    </view>
+    <view class="f-tabs">
+      <view
+        class="ft {{fontSize === item.k ? 'on' : ''}}"
+        wx:for="{{fonts}}"
+        wx:key="k"
+        data-k="{{item.k}}"
+        bindtap="pickFont"
+        hover-class="hover"
+        aria-role="button"
+        aria-label="字号{{item.label}}">{{item.label}}</view>
+    </view>
+    <view class="t-hint">字号越小每页容纳的行越多，标题与备注会随之缩放。图片版按固定字号绘制。</view>
+  </view>
+
+  <view class="card" id="sec-options">
+    <view class="sw-row">
+      <view class="sw-left">
+        <view class="card-title-row">
+          <text class="card-title">附商务条款</text>
+          <text class="only-excel">仅 Excel 明细版</text>
+        </view>
+        <view class="t-hint">表尾的商务条款与合同备注</view>
+      </view>
+      <switch class="sw" checked="{{terms}}" color="{{themeAccent}}" disabled="{{!canEdit}}" bindchange="onTerms" aria-label="附商务条款" />
+    </view>
+    <view class="sw-row">
+      <view class="sw-left">
+        <view class="card-title-row">
+          <text class="card-title">厨卫阳分列</text>
+          <text class="only-excel">仅 Excel 明细版</text>
+        </view>
+        <view class="t-hint">关闭后厨房、卫生间、阳台合并为一组</view>
+      </view>
+      <switch class="sw" checked="{{wetSplit}}" color="{{themeAccent}}" disabled="{{!canEdit}}" bindchange="onWetSplit" aria-label="厨卫阳分列" />
+    </view>
+  </view>
+
+  <view class="save-bar" wx:if="{{canEdit}}">
+    <view class="sb-btn" bindtap="resetAll" hover-class="hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="恢复默认模板">恢复默认</view>
+    <view class="sb-btn primary {{dirty ? '' : 'dis'}}" bindtap="save" hover-class="{{dirty ? 'hover' : 'none'}}" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-disabled="{{!dirty}}" aria-label="{{dirty ? '保存报价单模板' : '保存报价单模板，当前没有修改'}}">保存</view>
+  </view>
+</view>

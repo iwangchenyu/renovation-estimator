@@ -1,0 +1,38 @@
+.page { padding: 24rpx; background: var(--bg-primary); min-height: 100vh; padding-bottom: calc(60rpx + env(safe-area-inset-bottom)); }
+.hero { background: linear-gradient(160deg, var(--accent-color), var(--accent-bright)); border-radius: 24rpx; padding: 40rpx 32rpx; color: var(--on-accent); margin-bottom: 24rpx; }
+.hero-t { font-size: 34rpx; font-weight: 700; }
+.hero-d { font-size: 24rpx; opacity: 0.9; margin-top: 10rpx; line-height: 1.5; }
+
+.card { background: var(--bg-card); border-radius: 20rpx; padding: 28rpx; margin-bottom: 20rpx; }
+.field { margin-bottom: 24rpx; }
+.field:last-child { margin-bottom: 0; }
+.label { font-size: 24rpx; color: var(--text-body); margin-bottom: 10rpx; }
+.input { background: var(--bg-input); border-radius: 12rpx; padding: 20rpx 24rpx; font-size: 28rpx; }
+/* textarea 默认宽度 300px，不显式撑满会比上面的 input 短一截 */
+.area { width: 100%; box-sizing: border-box; min-height: 120rpx; font-size: 26rpx; line-height: 1.6; }
+
+.about-head { display: flex; align-items: center; justify-content: space-between; min-height: 64rpx; }
+.about-head.btn-hover { opacity: 0.7; }
+.about-t { font-size: 28rpx; font-weight: 600; color: var(--text-primary); }
+.about-arrow { font-size: 24rpx; color: var(--accent-color); flex-shrink: 0; margin-left: 16rpx; }
+
+.preview-card { background: linear-gradient(135deg, var(--bg-card), var(--accent-light)); }
+.preview-t { font-size: 24rpx; color: var(--text-secondary); margin-bottom: 16rpx; }
+.preview-brand { font-size: 36rpx; font-weight: 700; color: var(--accent-color); }
+.preview-slogan { font-size: 24rpx; color: var(--text-body); margin-top: 8rpx; }
+.preview-phone { font-size: 28rpx; font-weight: 600; color: var(--text-primary); margin-top: 16rpx; }
+.preview-city { font-size: 24rpx; color: var(--text-secondary); margin-top: 6rpx; }
+
+.btn-primary { margin-top: 16rpx; }
+.hint-tip { font-size: 24rpx; color: var(--text-secondary); text-align: center; margin-top: 20rpx; line-height: 1.6; }
+.field-tip { font-size: 24rpx; color: var(--text-secondary); line-height: 1.6; margin-top: 4rpx; }
+.lock-note { background: var(--bg-card); border-left: 6rpx solid var(--accent-color); border-radius: 12rpx; padding: 20rpx 24rpx; font-size: 24rpx; color: var(--text-secondary); line-height: 1.6; margin-bottom: 20rpx; }
+/* 读取失败与真的没权限分开标色：失败是能自救的，别和「找管理员」混成一句 */
+.lock-note.warn { border-left-color: var(--danger-color); }
+.lock-retry { margin: -12rpx 0 20rpx; }
+/* 未上传/刚补传的状态行：与读取失败的告警同族，但带一个能点开的重试入口 */
+.cloud-tip { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; background: var(--warn-bg); border: 1rpx solid var(--warn-border); border-radius: 16rpx; padding: 12rpx 16rpx; margin-bottom: 20rpx; }
+.ct-t { flex: 1; min-width: 0; font-size: 24rpx; line-height: 1.5; color: var(--warn-text); }
+.ct-a { flex-shrink: 0; font-size: 24rpx; font-weight: 600; color: var(--text-primary); background: var(--bg-card); border: 1rpx solid var(--warn-border); border-radius: 12rpx; padding: 0 18rpx; white-space: nowrap; min-height: max(88rpx, 44px); box-sizing: border-box; display: flex; align-items: center; }
+.ct-a-hover { background: var(--bg-section); }
+.dirty-note { font-size: 24rpx; color: var(--danger-color); text-align: center; margin-top: 16rpx; }

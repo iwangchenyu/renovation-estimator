@@ -1,0 +1,37 @@
+<page-meta page-style="{{themeStyle}}" />
+<view class="page">
+  <image class="cover" src="{{cover}}" mode="widthFix" show-menu-by-longpress></image>
+
+  <view class="content">
+    <view class="no">No.{{no}} · 施工笔记</view>
+    <view class="title">{{title}}</view>
+    <view class="meta" wx:if="{{brand}}">{{brand}} · 面积按套内净面积算总量</view>
+
+    <view class="body">
+      <block wx:for="{{blocks}}" wx:key="i">
+        <view wx:if="{{item.t === 'p'}}" class="p">{{item.v}}</view>
+        <view wx:else class="li">
+          <text class="dot">·</text>
+          <text class="li-v">{{item.v}}</text>
+        </view>
+      </block>
+    </view>
+
+    <view class="topics">
+      <text class="topic" wx:for="{{topics}}" wx:key="*this">{{item}}</text>
+    </view>
+
+    <view class="card">
+      <view class="card-t">配图建议</view>
+      <view class="card-d">{{note}}</view>
+    </view>
+
+    <view class="ai-note">{{aiNote}}。正式发布请换成自家实拍，或按平台要求标注 AI 生成。</view>
+  </view>
+
+  <view class="bar" wx:if="{{!preview}}">
+    <view class="btn ghost" bindtap="saveCover" hover-class="btn-hover" aria-role="button">保存主图</view>
+    <view class="btn primary" bindtap="copyText" hover-class="btn-hover" aria-role="button">复制文案</view>
+  </view>
+  <view class="preview-tip" wx:else>朋友圈预览模式：点页面上的「前往小程序」，可保存主图、复制文案。</view>
+</view>

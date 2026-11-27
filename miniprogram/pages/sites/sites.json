@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "工地进度",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "@bgColor",
+  "backgroundTextStyle": "@bgTxtStyle"
+}

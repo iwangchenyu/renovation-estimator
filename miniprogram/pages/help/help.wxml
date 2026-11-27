@@ -1,0 +1,47 @@
+<page-meta page-style="{{themeStyle}}" />
+<view class="page">
+  <view class="head-card" id="sec-head">
+    <view class="head-t">帮助中心</view>
+    <view class="head-sub">按要做的事找答案 · 共 {{matched}} 条</view>
+  </view>
+
+  <view class="search">
+    <input class="search-in" value="{{keyword}}" placeholder="搜问题，如 水印、拆除、分享" bindinput="onKeyword" confirm-type="search" aria-label="搜索帮助" />
+    <view class="search-clear" wx:if="{{keyword}}" bindtap="clearKeyword" hover-class="search-clear-hover" hover-stay-time="80" aria-role="button" aria-label="清空搜索">×</view>
+  </view>
+
+  <view class="empty" wx:if="{{searching && !matched}}">
+    <view class="empty-t">没有匹配「{{keyword}}」的答案</view>
+    <view class="empty-d">换个词试试，或在下面把问题写下来交给客服。</view>
+    <view class="empty-btn" bindtap="clearKeyword" hover-class="btn-hover" hover-stay-time="80" aria-role="button" aria-label="清空搜索">清空搜索</view>
+  </view>
+
+  <view class="sec" wx:for="{{sections}}" wx:key="id" wx:for-item="sec" id="sec-qa">
+    <view class="sec-t">{{sec.name}}</view>
+    <view class="qa" wx:for="{{sec.items}}" wx:key="id" wx:for-item="it" id="q-{{it.id}}">
+      <view class="qa-q" bindtap="toggle" data-id="{{it.id}}" hover-class="qa-q-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="{{it.q}}">
+        <text class="qa-txt">{{it.q}}</text>
+        <text class="qa-arrow {{it.open ? 'on' : ''}}">›</text>
+      </view>
+      <view class="qa-a" wx:if="{{it.open}}">
+        <view class="qa-p" wx:for="{{it.a}}" wx:key="*this" wx:for-item="line">{{line}}</view>
+        <view class="qa-go" wx:if="{{it.go}}" bindtap="go" data-url="{{it.go.url}}" data-tab="{{it.go.tab}}" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="{{it.go.label}}">{{it.go.label}} ›</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 意见反馈：没有后端通道，就如实说「复制后交给客服」，不谎称已提交 -->
+  <view class="fb" id="fb-card">
+    <view class="fb-t">没找到答案？写下来交给客服</view>
+    <view class="fb-kinds">
+      <view class="fb-kind {{kind === item ? 'on' : ''}}" wx:for="{{kinds}}" wx:key="*this" bindtap="setKind" data-k="{{item}}" hover-class="fb-kind-hover" hover-stay-time="80" aria-role="button" aria-label="{{item}}">{{item}}</view>
+    </view>
+    <textarea class="fb-in" value="{{body}}" maxlength="{{fbMax}}" placeholder="在哪一步、点了什么、看到了什么，越具体越好定位" bindinput="onBody" auto-height aria-label="反馈内容" />
+    <view class="fb-count">{{bodyLen}}/{{fbMax}}</view>
+    <view class="fb-acts">
+      <view class="fb-btn primary" bindtap="copyFeedback" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="复制反馈内容">复制反馈内容</view>
+      <view class="fb-btn" wx:if="{{phone}}" bindtap="callPhone" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="拨打客服电话">拨打客服电话</view>
+    </view>
+    <view class="fb-tip">内容不会自动上传：复制后粘贴给客服微信{{phone ? '，或拨打 ' + phoneFmt : ''}}。附带的版本与机型信息只用于定位问题，不含客户资料。</view>
+  </view>
+</view>

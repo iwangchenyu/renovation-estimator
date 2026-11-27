@@ -1,0 +1,217 @@
+<page-meta page-style="{{themeStyle}}" />
+
+<!-- 照片角落的水印层：设置页预览与全屏查看共用同一套排版 -->
+<template name="wmLayer">
+  <view class="wm-card {{compact ? 'compact' : ''}} {{fs ? 'fs' : ''}}" wx:if="{{style === 'record' || style === 'card'}}">
+    <view class="wm-bar"></view>
+    <view class="wm-body">
+      <view class="wm-head">
+        <text class="wm-name">{{name || '你的品牌'}}</text>
+        <text class="wm-label" wx:if="{{previewLabel}}">{{previewLabel}}</text>
+      </view>
+      <text class="wm-project" wx:if="{{showProject && previewProject}}">{{previewProject}}</text>
+      <block wx:if="{{style === 'record'}}">
+        <text class="wm-date" wx:if="{{showTime}}">{{previewDate}}</text>
+        <text class="wm-clock" wx:if="{{showTime}}">{{previewClock}}</text>
+        <text class="wm-meta" wx:if="{{showPlace && addr}}">{{addr}}</text>
+        <text class="wm-contact" wx:if="{{contactLine}}">{{contactLine}}</text>
+      </block>
+      <block wx:else>
+        <text class="wm-contact" wx:if="{{contactLine}}">{{contactLine}}</text>
+        <text class="wm-meta" wx:if="{{showPlace && addr}}">{{addr}}</text>
+        <view class="wm-time-row" wx:if="{{showTime}}">
+          <text class="wm-clock sm">{{previewClock}}</text>
+          <text class="wm-date inline">{{previewDate}}</text>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="wm-tag {{fs ? 'fs' : ''}}" wx:if="{{style === 'tag'}}">{{name || '你的品牌'}}{{contactLine ? ' · ' + contactLine : ''}}</view>
+  <view class="wm-tag-project {{fs ? 'fs' : ''}}" wx:if="{{style === 'tag' && showProject && previewProject}}">{{previewProject}}</view>
+
+  <block wx:if="{{style === 'tile'}}">
+    <view class="wm-tile" style="opacity:{{opacityValue}}">
+      <text class="wm-tile-word w1">{{name || '你的品牌'}}</text>
+      <text class="wm-tile-word w2">{{name || '你的品牌'}}</text>
+      <text class="wm-tile-word w3">{{name || '你的品牌'}}</text>
+      <text class="wm-tile-word w4">{{name || '你的品牌'}}</text>
+      <text class="wm-tile-word w5">{{name || '你的品牌'}}</text>
+      <text class="wm-tile-word w6">{{name || '你的品牌'}}</text>
+      <text class="wm-tile-word w7">{{name || '你的品牌'}}</text>
+      <text class="wm-tile-word w8">{{name || '你的品牌'}}</text>
+      <text class="wm-tile-word w9">{{name || '你的品牌'}}</text>
+      <text class="wm-tile-word w10">{{name || '你的品牌'}}</text>
+    </view>
+    <view class="wm-tag {{fs ? 'fs' : ''}}">{{name || '你的品牌'}}</view>
+    <view class="wm-tag-project {{fs ? 'fs' : ''}}" wx:if="{{showProject && previewProject}}">{{previewProject}}</view>
+  </block>
+</template>
+
+<view class="page">
+  <view class="hero">
+    <view class="hero-eyebrow">品牌水印</view>
+    <view class="hero-title">让每张现场照片，都替你说话</view>
+    <view class="hero-sub">拍照或选图时自动写入品牌与时间，发到哪里都带着你的联系方式。</view>
+  </view>
+
+  <view class="notice" wx:if="{{bound && checking}}">正在读取公司配置...</view>
+  <view class="notice" wx:elif="{{bound && !canEdit}}">水印随公司资料统一下发，只有管理员可以修改。如需调整请联系公司管理员。</view>
+
+  <!-- 实时预览：3:4 取景比例，与烧录到照片上的排版一致 -->
+  <view class="preview-card">
+    <image class="preview-img" src="{{previewSrc}}" mode="aspectFill" />
+    <view class="preview-shade" wx:if="{{style === 'record' || style === 'card'}}"></view>
+    <view class="preview-top">
+      <view class="preview-badge" bindtap="openFull">实时预览 · 点看大图</view>
+      <view class="preview-change" catchtap="pickPreview" hover-class="chip-hover" aria-role="button" aria-label="换一张照片预览">换一张</view>
+    </view>
+    <view class="wm-layer" bindtap="openFull">
+      <template is="wmLayer" data="{{name: name, addr: addr, contactLine: contactLine, style: style, showTime: showTime, showPlace: showPlace, showProject: showProject, previewProject: previewProject, previewDate: previewDate, previewClock: previewClock, previewLabel: previewLabel, opacityValue: opacityValue, compact: style === 'card', fs: false}}" />
+    </view>
+  </view>
+
+  <!-- 样式模板 -->
+  <view class="sec-head">
+    <text class="sec-title">选择样式</text>
+    <text class="sec-tip">照片与量房单共用</text>
+  </view>
+  <view class="tpl-grid">
+    <view class="tpl-card {{style === item.key ? 'on' : ''}} {{!canEdit ? 'dis' : ''}}" wx:for="{{styles}}" wx:key="key" data-s="{{item.key}}" bindtap="pickStyle" hover-class="card-hover" aria-role="button" aria-label="{{item.name}}样式">
+      <view class="tpl-thumb">
+        <image class="tpl-photo" src="/assets/wm-sample.jpg" mode="aspectFill" />
+        <view class="tpl-mock mock-{{item.key}}">
+          <block wx:if="{{item.key === 'record'}}">
+            <view class="tm-card">
+              <view class="tm-bar"></view>
+              <view class="tm-body">
+                <view class="tm-head">
+                  <text class="tm-brand">品牌</text>
+                  <text class="tm-chip">客厅</text>
+                </view>
+                <text class="tm-date">2026/11/09</text>
+                <text class="tm-clock">08:43</text>
+                <view class="tm-contact">电话 · 微信</view>
+              </view>
+            </view>
+          </block>
+          <block wx:elif="{{item.key === 'card'}}">
+            <view class="tm-card">
+              <view class="tm-bar"></view>
+              <view class="tm-body">
+                <text class="tm-brand big">品牌</text>
+                <view class="tm-contact">电话 · 微信</view>
+                <view class="tm-time-row">
+                  <text class="tm-clock sm">08:43</text>
+                  <text class="tm-date inline">11/09</text>
+                </view>
+              </view>
+            </view>
+          </block>
+          <block wx:elif="{{item.key === 'tag'}}">
+            <view class="tm-pill">品牌 · 电话</view>
+          </block>
+          <block wx:else>
+            <text class="tm-word a">品牌</text>
+            <text class="tm-word b">品牌</text>
+            <text class="tm-word c">品牌</text>
+          </block>
+        </view>
+        <view class="tpl-check" wx:if="{{style === item.key}}">✓</view>
+      </view>
+      <text class="tpl-name">{{item.name}}</text>
+      <text class="tpl-desc">{{item.desc}}</text>
+    </view>
+  </view>
+
+  <!-- 显示内容 -->
+  <view class="card">
+    <view class="sec-title in-card">显示内容</view>
+    <view class="sw-row">
+      <view class="sw-left">
+        <text class="sw-title">拍摄时间</text>
+        <text class="sw-desc">年月日与时分，现场留档更可信</text>
+      </view>
+      <switch class="sw" wx:if="{{canEdit}}" checked="{{showTime}}" color="{{themeAccent}}" bindchange="onTime" aria-label="显示拍摄时间" />
+      <view class="sw-state {{showTime ? 'on' : 'off'}}" wx:else>{{showTime ? '已开启' : '已关闭'}}</view>
+    </view>
+    <view class="sw-row">
+      <view class="sw-left">
+        <text class="sw-title">服务区域</text>
+        <text class="sw-desc">公司服务范围，不会写入客户住址</text>
+      </view>
+      <switch class="sw" wx:if="{{canEdit}}" checked="{{showPlace}}" color="{{themeAccent}}" bindchange="onPlace" aria-label="显示服务区域" />
+      <view class="sw-state {{showPlace ? 'on' : 'off'}}" wx:else>{{showPlace ? '已开启' : '已关闭'}}</view>
+    </view>
+    <view class="sw-row">
+      <view class="sw-left">
+        <text class="sw-title">小区名称</text>
+        <text class="sw-desc">写入项目小区名，自动去掉门牌栋号；存到手机后相册里能认出是哪个工地</text>
+      </view>
+      <switch class="sw" wx:if="{{canEdit}}" checked="{{showProject}}" color="{{themeAccent}}" bindchange="onProject" aria-label="显示小区名称" />
+      <view class="sw-state {{showProject ? 'on' : 'off'}}" wx:else>{{showProject ? '已开启' : '已关闭'}}</view>
+    </view>
+    <view class="sw-row">
+      <view class="sw-left">
+        <text class="sw-title">联系方式</text>
+        <text class="sw-desc">电话与微信号</text>
+      </view>
+      <switch class="sw" wx:if="{{canEdit}}" checked="{{showContact}}" color="{{themeAccent}}" bindchange="onContact" aria-label="显示联系方式" />
+      <view class="sw-state {{showContact ? 'on' : 'off'}}" wx:else>{{showContact ? '已开启' : '已关闭'}}</view>
+    </view>
+    <view class="sw-row">
+      <view class="sw-left">
+        <text class="sw-title">照片自动加水印</text>
+        <text class="sw-desc">拍照或选图时写入图片，预览、上传都保留</text>
+      </view>
+      <switch class="sw" wx:if="{{canEdit}}" checked="{{photoMark}}" color="{{themeAccent}}" bindchange="onPhotoMark" aria-label="照片自动加水印" />
+      <view class="sw-state {{photoMark ? 'on' : 'off'}}" wx:else>{{photoMark ? '已开启' : '已关闭'}}</view>
+    </view>
+  </view>
+
+  <view class="chip-row" wx:if="{{style === 'tile'}}">
+    <view class="chip {{opacity === 'light' ? 'on' : ''}} {{!canEdit ? 'dis' : ''}}" data-o="light" bindtap="pickOpacity" aria-role="button" aria-label="淡浓度">淡</view>
+    <view class="chip {{opacity === 'normal' ? 'on' : ''}} {{!canEdit ? 'dis' : ''}}" data-o="normal" bindtap="pickOpacity" aria-role="button" aria-label="标准浓度">标准</view>
+    <view class="chip {{opacity === 'strong' ? 'on' : ''}} {{!canEdit ? 'dis' : ''}}" data-o="strong" bindtap="pickOpacity" aria-role="button" aria-label="明显浓度">明显</view>
+    <text class="chip-tip">平铺浓度</text>
+  </view>
+
+  <!-- 品牌信息 -->
+  <view class="card">
+    <view class="sec-title in-card">品牌信息</view>
+    <view class="form-item">
+      <text class="form-label">品牌名称</text>
+      <input class="form-input" value="{{name}}" placeholder="如：王师傅装修" bindinput="onName" maxlength="30" disabled="{{!canEdit}}" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">联系电话</text>
+      <input class="form-input" value="{{phone}}" placeholder="手机/座机/400，可带横线" bindinput="onPhone" type="text" maxlength="15" disabled="{{!canEdit}}" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">微信号</text>
+      <input class="form-input" value="{{wechat}}" placeholder="选填，如 wangshifu888" bindinput="onWechat" type="text" maxlength="20" disabled="{{!canEdit}}" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">服务区域</text>
+      <input class="form-input" value="{{addr}}" placeholder="选填，如 西安 · 雁塔区" bindinput="onAddr" type="text" maxlength="30" disabled="{{!canEdit}}" />
+    </view>
+    <view class="form-tip">电话、微信、服务区域至少填一项，客户才知道怎么联系你</view>
+  </view>
+
+  <view class="note">照片水印在你拍照或选图时写入图片本身，发给业主、传到云端、存到手机都会保留；量房单导出使用同款品牌页脚。服务区域只写公司范围；小区名称默认关闭，打开后也只写楼盘名，不写门牌栋号。照片不会自动进手机相册，需要在拍后提示条或项目相册里点「存到手机」。</view>
+
+  <!-- 全屏查看：同一套水印层放大显示，确认发圈效果 -->
+  <view class="fs-mask" wx:if="{{fullScreen}}" catchtap="closeFull">
+    <view class="fs-stage">
+      <image class="fs-img" src="{{previewSrc}}" mode="aspectFill" />
+      <template is="wmLayer" data="{{name: name, addr: addr, contactLine: contactLine, style: style, showTime: showTime, showPlace: showPlace, showProject: showProject, previewProject: previewProject, previewDate: previewDate, previewClock: previewClock, previewLabel: previewLabel, opacityValue: opacityValue, compact: style === 'card', fs: true}}" />
+    </view>
+    <view class="fs-tip">点击空白处关闭</view>
+    <view class="fs-close" catchtap="closeFull" aria-role="button" aria-label="关闭大图">✕</view>
+  </view>
+
+  <view class="save-bar" wx:if="{{canEdit}}">
+    <view class="sb-btn" bindtap="useCompany" hover-class="sb-hover" aria-role="button" aria-label="跟随公司信息">跟随公司</view>
+    <view class="sb-btn primary" bindtap="save" hover-class="sb-hover" aria-role="button" aria-label="保存水印设置">保存设置</view>
+  </view>
+</view>

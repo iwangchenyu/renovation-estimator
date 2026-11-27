@@ -1,0 +1,50 @@
+<page-meta page-style="{{themeStyle}}" />
+<view class="page">
+  <view class="hero">
+    <view class="hero-title">加入团队</view>
+    <view class="hero-sub">共用公司资料、水印、报价口径与界面入口</view>
+  </view>
+
+  <view class="card" wx:if="{{loading}}">
+    <view class="tip">正在确认邀请…</view>
+  </view>
+
+  <view class="card" wx:elif="{{info}}">
+    <view class="brand">{{info.brand || '装修团队'}}</view>
+    <view class="company" wx:if="{{info.company_name}}">{{info.company_name}}</view>
+    <view class="rows">
+      <view class="row">
+        <text class="k">邀请人</text>
+        <text class="v">{{info.inviter || '公司管理员'}}</text>
+      </view>
+      <view class="row" wx:if="{{info.admin}}">
+        <text class="k">加入后</text>
+        <text class="v">管理员</text>
+      </view>
+      <view class="row" wx:if="{{info.expText}}">
+        <text class="k">有效期</text>
+        <text class="v">{{info.expText}} 前</text>
+      </view>
+    </view>
+
+    <view class="warn" wx:if="{{info.joined}}">你已经在这个公司里了。</view>
+    <view class="btn-primary" wx:if="{{!info.joined}}" hover-class="btn-hover" bindtap="join">{{joining ? '加入中…' : '确认加入'}}</view>
+    <view class="btn-ghost" wx:else hover-class="btn-hover" bindtap="goMine">去「我的」看看</view>
+
+    <view class="tip">加入后，你的项目与客户资料仍只属于你；公司资料、水印、报价口径和界面配置由公司管理员统一维护。</view>
+  </view>
+
+  <view class="card" wx:else>
+    <view class="tip error" wx:if="{{error}}">{{error}}</view>
+    <view class="input-row">
+      <input
+        class="code-input"
+        value="{{code}}"
+        maxlength="8"
+        placeholder="输入 8 位邀请码"
+        bindinput="onCode" />
+      <view class="query-btn" hover-class="query-hover" bindtap="submitCode">查询</view>
+    </view>
+    <view class="tip">让公司管理员在「我的 · 团队成员」生成邀请码，或直接打开对方转发的邀请卡片。</view>
+  </view>
+</view>

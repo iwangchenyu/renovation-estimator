@@ -1,0 +1,213 @@
+<page-meta page-style="{{themeStyle}}" />
+<view class="page">
+  <view class="head-card" wx:if="{{p}}">
+    <view class="head-top">
+      <view class="head-name">{{p.name}}</view>
+      <view class="head-badge" wx:if="{{isOwner}}">业主查看</view>
+      <view class="head-badge" wx:elif="{{allDone}}">全部完成</view>
+      <view class="head-badge" wx:elif="{{hasConstruction}}">施工 {{constructionDone}}/6</view>
+      <view class="head-badge" wx:else>进度 {{stageDone}}/4</view>
+    </view>
+    <view class="head-addr">{{p.addr || '未填地址'}}</view>
+    <!-- 业主只看报价和施工，房间数/未完成提示属于师傅的量房内部信息 -->
+    <view class="head-meta" wx:if="{{isOwner}}">{{p.date}} {{p.time}} · 地面{{p.sumFloor}}㎡</view>
+    <view class="head-meta" wx:else>{{p.date}} {{p.time}} · {{p.rooms ? p.rooms.length : 0}}间房 · 地面{{p.sumFloor}}㎡<text wx:if="{{incompleteRooms}}"> · {{incompleteRooms}}间未完成</text></view>
+    <view class="head-progress">
+      <view class="hp-track"><view class="hp-fill" style="width:{{isOwner ? ownerProgress : progress}}%"></view></view>
+      <view class="hp-label">{{isOwner ? ownerProgress : progress}}%</view>
+    </view>
+  </view>
+
+  <!-- 只在师傅预览业主视图时出现：这里读的是本机档案，不等于业主手上那一份 -->
+  <view class="preview-sync {{previewSync.warn ? 'warn' : ''}}" wx:if="{{previewSync}}">{{previewSync.text}}</view>
+
+  <!-- 进度总览：师傅看四步，业主只看报价和施工两步。
+       施工按 6 个节点算完成，拍过照不等于做完，所以单独显示节点数。 -->
+  <view class="flow-bar" wx:if="{{p && isOwner}}">
+    <view class="flow-step {{hasQuote ? 'done' : ''}}">报价</view>
+    <view class="fb-line {{constructionDone === 6 ? 'done' : ''}}"></view>
+    <view class="flow-step {{constructionDone === 6 ? 'done' : ''}}">
+      施工<text class="fb-sub" wx:if="{{hasConstruction}}"> {{constructionDone}}/6</text>
+    </view>
+  </view>
+  <view class="flow-bar" wx:if="{{p && !isOwner}}">
+    <view class="flow-step {{measureComplete ? 'done' : ''}}">量房</view>
+    <view class="fb-line {{hasQuote ? 'done' : ''}}"></view>
+    <view class="flow-step {{hasQuote ? 'done' : ''}}">报价</view>
+    <view class="fb-line {{hasMaterial ? 'done' : ''}}"></view>
+    <view class="flow-step {{hasMaterial ? 'done' : ''}}">材料</view>
+    <view class="fb-line {{constructionDone === 6 ? 'done' : ''}}"></view>
+    <view class="flow-step {{constructionDone === 6 ? 'done' : ''}}">
+      施工<text class="fb-sub" wx:if="{{hasConstruction}}"> {{constructionDone}}/6</text>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{shareLoading && !p}}">
+    <view class="card-body none">正在从云端读取方案…</view>
+  </view>
+
+  <view class="card" wx:if="{{missing && !shareLoading}}">
+    <view class="card-body none">{{shareError || '项目不存在或已删除；如在其他设备创建，请先登录并同步。'}}</view>
+    <view class="card-btn" wx:if="{{shared}}" bindtap="refreshShared">重新加载</view>
+    <view class="card-btn" bindtap="goHistory">返回</view>
+  </view>
+
+  <view class="card" wx:if="{{shareError && p}}">
+    <view class="card-body none">{{shareError}}</view>
+    <view class="card-btn" bindtap="refreshShared">重新加载</view>
+  </view>
+
+  <block wx:if="{{p}}">
+    <!-- 量房（师傅工具：业主不需要看房间尺寸明细） -->
+    <view class="card" wx:if="{{!isOwner}}">
+      <view class="card-head">
+        <view class="card-t"><image class="ci" src="/assets/ic-measure.png" mode="aspectFit" />现场量房</view>
+        <view class="card-badge done" wx:if="{{measureComplete}}">已完成</view>
+        <view class="card-badge warn" wx:elif="{{hasMeasure}}">{{incompleteRooms}}间未完成</view>
+        <view class="card-badge" wx:else>待进行</view>
+      </view>
+      <view class="card-body" wx:if="{{hasMeasure}}">
+        <view class="kv"><text class="k">房间</text><text class="v">{{p.rooms.length}}间<text wx:if="{{incompleteRooms}}">（{{incompleteRooms}}间未完成）</text></text></view>
+        <view class="kv"><text class="k">地面合计</text><text class="v">{{p.sumFloor}}㎡</text></view>
+        <view class="kv"><text class="k">计价墙面合计</text><text class="v">{{wallSum}}㎡</text></view>
+        <view class="kv" wx:if="{{p.layout}}"><text class="k">户型</text><text class="v">{{p.layout}}</text></view>
+      </view>
+      <view class="card-body none" wx:else>还未录入量房信息</view>
+      <view class="card-btn" wx:if="{{!isOwner}}" bindtap="goMeasure">{{hasMeasure ? '继续量房/编辑 ›' : '现场量房 ›'}}</view>
+    </view>
+
+    <!-- 报价 -->
+    <view class="card">
+      <view class="card-head">
+        <view class="card-t"><image class="ci" src="/assets/ic-price.png" mode="aspectFit" />装修报价</view>
+        <view class="card-badge done" wx:if="{{hasQuote}}">已完成</view>
+        <view class="card-badge" wx:else>待进行</view>
+      </view>
+      <view class="card-body" wx:if="{{hasQuote}}">
+        <view class="kv"><text class="k">{{quoteView.mainLabel}}</text><text class="v price">{{quoteView.mainRange}}</text></view>
+        <view class="kv" wx:if="{{quoteView.subRange}}"><text class="k">{{quoteView.subLabel}}</text><text class="v price">{{quoteView.subRange}}</text></view>
+        <view class="kv" wx:if="{{quoteView.time}}"><text class="k">报价时间</text><text class="v">{{quoteView.time}}</text></view>
+        <view class="kv" wx:if="{{quoteView.sourceText}}"><text class="k">估算口径</text><text class="v">{{quoteView.sourceText}}</text></view>
+        <view class="kv" wx:if="{{quoteView.version}}"><text class="k">价格版本</text><text class="v">v{{quoteView.version}}</text></view>
+      </view>
+      <view class="card-body none" wx:else>还未估算报价</view>
+      <view class="card-btn" wx:if="{{!isOwner}}" bindtap="goQuote">{{hasQuote ? '重新估算 ›' : '去报价 ›'}}</view>
+    </view>
+
+    <!-- 材料（师傅工具：用料清单一行行看对业主是噪音） -->
+    <view class="card" wx:if="{{!isOwner}}">
+      <view class="card-head">
+        <view class="card-t"><image class="ci" src="/assets/ic-material.png" mode="aspectFit" />材料测算</view>
+        <view class="card-badge done" wx:if="{{hasMaterial}}">已完成</view>
+        <view class="card-badge" wx:else>待进行</view>
+      </view>
+      <view class="card-body" wx:if="{{hasMaterial}}">
+        <view class="kv"><text class="k">清单摘要</text><text class="v">{{p.material.summary}}</text></view>
+        <view class="kv"><text class="k">材料项</text><text class="v">{{p.material.groups.length}}组 · {{matCount}}项</text></view>
+        <view class="kv" wx:if="{{p.material.matAt}}"><text class="k">计算时间</text><text class="v">{{p.material.matAt}}</text></view>
+      </view>
+      <view class="card-body none" wx:else>还未计算材料</view>
+      <view class="card-btn" wx:if="{{!isOwner}}" bindtap="goMaterial">{{hasMaterial ? '重新计算 ›' : '材料测算 ›'}}</view>
+    </view>
+
+    <!-- 施工进度：6 个节点做成时间轴，一眼看到「进行到哪一步」 -->
+    <view class="card">
+      <view class="card-head">
+        <view class="card-t"><image class="ci" src="/assets/ic-site.png" mode="aspectFit" />工地进度</view>
+        <view class="card-badge done" wx:if="{{constructionDone === 6}}">已竣工</view>
+        <view class="card-badge info" wx:elif="{{hasConstruction}}">{{constructionDone}}/6 节点</view>
+        <view class="card-badge" wx:else>待开工</view>
+      </view>
+      <view class="card-body none" wx:if="{{!hasConstruction}}">按施工节点拍照留存，业主可随时查看进度</view>
+      <block wx:else>
+        <view class="timeline">
+          <view class="tl-item {{item.done ? 'done' : ''}} {{index === timelineActive ? 'active' : ''}}"
+                wx:for="{{timeline}}" wx:key="key">
+            <view class="tl-axis">
+              <view class="tl-dot"></view>
+              <view class="tl-line"></view>
+            </view>
+            <view class="tl-body">
+              <view class="tl-top">
+                <text class="tl-name">{{item.name}}</text>
+                <text class="tl-flag" wx:if="{{index === timelineActive}}">{{item.count ? '进行中' : '下一步'}}</text>
+                <text class="tl-count" wx:elif="{{item.count}}">{{item.count}}张</text>
+              </view>
+              <view class="tl-date">{{item.dateText || '待施工'}}</view>
+            </view>
+          </view>
+        </view>
+        <view class="proj-photos" wx:if="{{constructionPhotos.length}}">
+          <image wx:for="{{constructionPhotos}}" wx:key="*this" class="pp-img" src="{{item}}" mode="aspectFill" bindtap="previewConstr" data-url="{{item}}" />
+        </view>
+      </block>
+      <view class="card-btns">
+        <view class="card-btn" bindtap="goConstruction">{{isOwner ? '查看施工照片 ›' : '去施工留档 ›'}}</view>
+        <view class="card-btn" bindtap="goAlbum">项目相册 ›</view>
+      </view>
+    </view>
+
+    <!-- 业主反馈（师傅侧） -->
+    <view class="card" wx:if="{{!isOwner && feedbacks.length}}">
+      <view class="card-head">
+        <view class="card-t"><image class="ci" src="/assets/ic-text.png" mode="aspectFit" />业主反馈</view>
+        <view class="card-badge warn" wx:if="{{fbUnread}}">{{fbUnread}}条未读</view>
+        <view class="card-badge" wx:else>全部已读</view>
+      </view>
+      <view class="card-body">
+        <view class="fb-item" wx:for="{{feedbacks}}" wx:key="id">
+          <view class="fb-top">
+            <view class="fb-kind {{item.read ? '' : 'unread'}}">
+              <text class="fb-dot" wx:if="{{!item.read}}"></text>{{item.kindText}}
+            </view>
+            <view class="fb-time">{{item.time}}</view>
+          </view>
+          <view class="fb-text" wx:if="{{item.text}}">{{item.text}}</view>
+        </view>
+      </view>
+      <view class="card-btn" wx:if="{{fbUnread}}" bindtap="markFeedbackRead">全部标记已读</view>
+    </view>
+
+    <!-- 业主端：告诉师傅我的决定 -->
+    <view class="card" wx:if="{{isOwner && p}}">
+      <view class="card-head">
+        <view class="card-t"><image class="ci" src="/assets/ic-text.png" mode="aspectFit" />我的反馈</view>
+        <view class="card-badge" wx:if="{{myFeedback}}">已提交</view>
+        <view class="card-badge" wx:else>待回复</view>
+      </view>
+      <view class="card-body none" wx:if="{{!myFeedback}}">
+        看完方案后，可以告诉师傅你的决定
+      </view>
+      <view class="card-body" wx:else>
+        <view class="kv"><text class="k">我的回复</text><text class="v">{{myFeedback.kind === 'confirm' ? '确认这个报价' : '提出了疑问'}}</text></view>
+        <view class="kv" wx:if="{{myFeedback.text}}"><text class="k">留言</text><text class="v">{{myFeedback.text}}</text></view>
+      </view>
+      <view class="btn-row">
+        <view class="btn-half primary" wx:if="{{!myFeedback || myFeedback.kind !== 'confirm'}}" bindtap="confirmQuote" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="确认这个报价">确认这个报价</view>
+        <view class="btn-half" bindtap="askQuestion" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="对这个报价提出疑问">我有疑问</view>
+      </view>
+    </view>
+
+    <!-- 业主端：服务方是谁、怎么联系 -->
+    <view class="card" wx:if="{{isOwner && company}}">
+      <view class="card-head">
+        <view class="card-t"><image class="ci" src="/assets/ic-brand.png" mode="aspectFit" />服务方</view>
+      </view>
+      <view class="card-body">
+        <view class="kv"><text class="k">品牌</text><text class="v">{{company.brand}}</text></view>
+        <view class="kv" wx:if="{{company.company}}"><text class="k">公司</text><text class="v">{{company.company}}</text></view>
+        <view class="kv" wx:if="{{company.slogan}}"><text class="k">服务</text><text class="v">{{company.slogan}}</text></view>
+        <view class="kv" wx:if="{{company.phone}}"><text class="k">联系电话</text><text class="v">{{company.phone}}</text></view>
+      </view>
+    </view>
+
+    <!-- 底部动作统一收进吸底栏：分享/联系是主操作，其余放「更多」，
+         返回交给系统返回手势/导航栏，不再重复占一屏 -->
+  </block>
+</view>
+
+<view class="action-bar" wx:if="{{p}}">
+  <view class="ab-primary" wx:if="{{!isOwner}}" bindtap="shareProject" hover-class="ab-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="分享给业主查看">分享给业主查看</view>
+  <view class="ab-primary" wx:else bindtap="callMaster" hover-class="ab-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="{{company && company.phone ? '拨打师傅电话 ' + company.phone : '联系师傅'}}">{{company && company.phone ? '联系师傅 ' + company.phone : '联系师傅'}}</view>
+  <view class="ab-icon" wx:if="{{!isOwner}}" bindtap="openMore" hover-class="ab-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="更多操作：复制记录、导出备份、撤销分享">更多</view>
+</view>

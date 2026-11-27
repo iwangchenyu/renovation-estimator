@@ -1,0 +1,91 @@
+<page-meta page-style="{{themeStyle}}" />
+<view class="page">
+  <view class="head-card">
+    <view class="head-t">界面设置</view>
+    <view class="head-sub">按身份调整「我的」里的入口：显隐、顺序、名称</view>
+  </view>
+
+  <view class="card theme-card">
+    <view class="card-head">
+      <view class="ch-left">
+        <view class="card-title">界面主题</view>
+        <view class="card-desc">四套配色即时生效，只影响本机界面</view>
+      </view>
+    </view>
+    <view class="th-grid">
+      <view
+        class="th {{themeId === item.id ? 'on' : ''}}"
+        wx:for="{{themes}}"
+        wx:key="id"
+        bindtap="setTheme"
+        data-id="{{item.id}}"
+        hover-class="th-hover"
+        hover-start-time="20"
+        hover-stay-time="80"
+        aria-role="button"
+        aria-label="使用{{item.name}}主题"
+        aria-pressed="{{themeId === item.id}}"
+      >
+        <view class="th-swatch">
+          <view class="th-dot" style="background:{{item.swatch[0]}}"></view>
+          <view class="th-dot" style="background:{{item.swatch[1]}}"></view>
+          <view class="th-dot" style="background:{{item.swatch[2]}}"></view>
+          <view class="th-cur" wx:if="{{themeId === item.id}}">使用中</view>
+        </view>
+        <view class="th-name">{{item.name}}</view>
+        <view class="th-en">{{item.en}}</view>
+      </view>
+    </view>
+    <view class="th-auto">
+      <view class="ta-left">
+        <view class="ta-name">跟随系统深浅</view>
+        <view class="ta-desc">深色时用「深色黄铜」，浅色时用所选的浅色主题</view>
+      </view>
+      <switch checked="{{themeAuto}}" bindchange="toggleAuto" color="{{accentColor}}" aria-label="跟随系统深浅色" />
+    </view>
+    <view class="tip th-tip">主题只改本机界面；导出的报价单、Excel 与分享图仍用公司品牌色。</view>
+  </view>
+
+  <view class="role-tabs">
+    <view class="rt {{role === item.k ? 'on' : ''}}" wx:for="{{roles}}" wx:key="k" bindtap="setRole" data-k="{{item.k}}">{{item.label}}</view>
+  </view>
+  <view class="tip" wx:if="{{bound && checking}}">正在读取公司配置...</view>
+  <view class="tip" wx:elif="{{bound && !canEdit}}">入口配置随公司统一下发，只有管理员可以修改。当前为只读；主题仍可个人切换。</view>
+  <view class="tip" wx:else>入口配置随公司统一下发：管理员保存后所有同事生效。三个身份各自独立；升级新增的入口会自动补回。「界面设置」自身固定显示，避免把入口关掉后进不来。</view>
+
+  <block wx:for="{{groups}}" wx:key="k" wx:for-item="g">
+    <view class="card">
+      <view class="card-head">
+        <view class="ch-left">
+          <view class="card-title">{{g.title}}</view>
+          <view class="card-desc">{{g.desc}}</view>
+        </view>
+        <view class="card-reset" wx:if="{{canEdit}}" bindtap="resetGroup" data-g="{{g.k}}">恢复默认</view>
+      </view>
+
+      <view class="row {{it.hidden ? 'off' : ''}}" wx:for="{{items[g.k]}}" wx:for-item="it" wx:key="key">
+        <view class="row-opt">
+          <view class="opt {{index === 0 ? 'dim' : ''}}" bindtap="move" data-g="{{g.k}}" data-i="{{index}}" data-dir="-1" hover-class="{{!canEdit || index === 0 ? 'none' : 'opt-hover'}}" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="上移{{it.name || it.defName}}">↑</view>
+          <view class="opt" bindtap="move" data-g="{{g.k}}" data-i="{{index}}" data-dir="1" hover-class="{{!canEdit || index === items[g.k].length - 1 ? 'none' : 'opt-hover'}}" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="下移{{it.name || it.defName}}">↓</view>
+        </view>
+        <input
+          class="row-name"
+          value="{{it.name}}"
+          maxlength="{{nameMax}}"
+          placeholder="{{it.defName}}"
+          data-g="{{g.k}}"
+          data-i="{{index}}"
+          disabled="{{!canEdit}}"
+          bindinput="onName"
+          aria-label="{{it.defName}}名称" />
+        <view class="row-lock" wx:if="{{it.locked}}">不可隐藏</view>
+        <switch wx:else class="row-sw" checked="{{!it.hidden}}" color="{{accentColor}}" disabled="{{!canEdit}}" data-g="{{g.k}}" data-i="{{index}}" bindchange="toggleShow" />
+      </view>
+    </view>
+  </block>
+
+  <view class="save-bar" wx:if="{{canEdit}}">
+    <view class="sb-btn" bindtap="resetAll" hover-class="hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="全部恢复为默认界面设置">全部恢复</view>
+    <view class="sb-btn primary {{dirty ? '' : 'dis'}}" bindtap="save" hover-class="{{dirty ? 'hover' : 'none'}}" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-disabled="{{!dirty}}" aria-label="{{dirty ? '保存界面设置' : '保存界面设置，当前没有修改'}}">保存</view>
+  </view>
+</view>

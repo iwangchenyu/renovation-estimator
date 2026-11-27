@@ -1,0 +1,133 @@
+<page-meta page-style="{{themeStyle}}" />
+<import src="/common/project-not-found.wxml" />
+<template is="projectNotFound" wx:if="{{notFound}}" data="{{nfText: nfText, nfFresh: nfFresh}}" />
+<view class="page" wx:if="{{!notFound}}">
+  <canvas canvas-id="photoMarkCanvas" style="width:{{wmCanvasW}}px;height:{{wmCanvasH}}px;position:fixed;left:-9999px;top:0;"></canvas>
+  <view class="head-card">
+    <view class="head-t">施工留档</view>
+    <view class="head-sub" wx:if="{{p}}">{{p.name}} · {{p.addr || '未填地址'}}</view>
+  </view>
+
+  <!-- 业主模式：提示 + 完整信息入口 -->
+  <view class="owner-bar" wx:if="{{isOwner && p}}">
+    <view class="owner-tip">{{shared ? '业主模式 · 施工进度只读查看' : '业主模式 · 只读查看师傅分享给你的工地'}}</view>
+    <view class="owner-btn" bindtap="goProject" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="查看完整项目信息">查看完整项目信息 ›</view>
+  </view>
+
+  <!-- 分享页加载中 -->
+  <view class="owner-bar empty-bar" wx:if="{{loading}}">
+    <view class="owner-tip">正在加载工地进度...</view>
+  </view>
+
+  <!-- 分享链接失效 / 加载失败 -->
+  <view class="owner-bar empty-bar" wx:if="{{!loading && loadError}}">
+    <view class="owner-tip">{{loadError}}</view>
+    <view class="owner-btn" wx:if="{{!shareRevoked}}" bindtap="retryShared" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="重新加载工地进度">重新加载 ›</view>
+  </view>
+
+  <!-- 网络失败但本机有上次缓存：先让业主看进度，别白屏 -->
+  <view class="owner-bar empty-bar" wx:if="{{!loading && offlineCached && !loadError}}">
+    <view class="owner-tip">网络暂时连不上，显示的是上次同步的进度</view>
+    <view class="owner-btn" bindtap="retryShared" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="联网后刷新最新进度">刷新最新 ›</view>
+  </view>
+
+  <!-- 业主首次进入：数据未同步到本机 -->
+  <view class="owner-bar empty-bar" wx:if="{{isOwner && !p && !shared && !loading && !loadError}}">
+    <view class="owner-tip">工地数据还未同步到本机</view>
+    <view class="owner-btn" bindtap="goSync" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="绑定账号同步工地数据">绑定账号同步 ›</view>
+  </view>
+
+  <!-- 进度总览：没有项目数据时不展示，空节点卡会被业主读成「工地还没开工」 -->
+  <view class="ov-card" wx:if="{{p && !loadError}}">
+    <view class="ov-item">
+      <view class="ov-num">{{doneCount}}/{{nodes.length}}</view>
+      <view class="ov-label">已完成节点</view>
+    </view>
+    <view class="ov-div"></view>
+    <view class="ov-item">
+      <view class="ov-num">{{totalPhotos}}</view>
+      <view class="ov-label">留档照片</view>
+    </view>
+    <view class="ov-div"></view>
+    <view class="ov-item">
+      <view class="ov-num">{{cloudCount}}</view>
+      <view class="ov-label">已上云</view>
+    </view>
+  </view>
+
+  <!-- 说明 -->
+  <view class="tip" wx:if="{{!shared}}">
+    按施工节点拍照留存，工序做完后点「标记完成」。拍过照不等于完工，进度以标记为准。
+  </view>
+  <view class="tip" wx:if="{{shared}}">
+    本页为师傅分享的施工进度，只读查看；如需补充照片或修改记录，请联系师傅。
+  </view>
+
+  <!-- 节点列表 -->
+  <block wx:if="{{p && !loadError}}">
+    <view class="node-card" wx:for="{{nodes}}" wx:key="key">
+      <view class="node-head">
+        <view class="node-name">
+          <image class="node-check" wx:if="{{item.done}}" src="/assets/ic-check.png" mode="aspectFit" />{{item.name}}
+          <text class="node-state {{item.done ? 'done' : (item.photos.length ? 'doing' : '')}}">{{item.stateText}}</text>
+        </view>
+        <view class="node-count" wx:if="{{item.photos.length}}">{{item.photos.length}}张</view>
+      </view>
+      <view class="node-save" wx:if="{{item.photos.length}}" bindtap="saveNodePhotos" data-key="{{item.key}}" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="把{{item.name}}的照片存到手机相册">存本节点到手机 ›</view>
+      <view class="node-photos" wx:if="{{item.photos.length}}">
+        <view class="photo-cell" wx:for="{{item.items}}" wx:for-item="ph" wx:key="src">
+          <image class="photo-img" src="{{ph.src}}" mode="aspectFill" binderror="onImgError" bindtap="preview" bindlongpress="onPhotoMenu" data-key="{{item.key}}" data-url="{{ph.src}}" data-origin="{{ph.origin}}" />
+          <view class="photo-del" wx:if="{{!isOwner}}" catchtap="delPhoto" data-key="{{item.key}}" data-url="{{ph.origin}}" hover-class="btn-hover" hover-stay-time="80" aria-role="button" aria-label="删除这张照片">×</view>
+          <view class="photo-cloud" wx:if="{{ph.cloud}}">{{useLocal ? '本地' : '云'}}</view>
+          <view class="photo-time" wx:if="{{ph.meta.atText}}">{{ph.meta.atText}}</view>
+        </view>
+      </view>
+      <view class="node-empty" wx:else>{{shared ? '该节点暂无照片' : '暂无照片，点"拍照"留存施工记录'}}</view>
+      <!-- 拍照与完工标记并排：一行两个主操作，比上下两行少一次扫视 -->
+      <view class="node-actions" wx:if="{{!shared && !isOwner}}">
+        <!-- 业主视角不显示拍照：业主本机没有项目数据，点了必然提示失败 -->
+        <view class="node-btn" bindtap="addPhoto" data-key="{{item.key}}" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="为{{item.name}}添加施工照片">+ 拍照</view>
+        <view class="node-act {{item.done ? '' : 'primary'}}" bindtap="toggleNodeDone" data-key="{{item.key}}" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="{{item.done ? '撤销' + item.name + '的完成标记' : '把' + item.name + '标记为完成'}}">{{item.done ? '撤销完成' : '标记完成'}}</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 文案生成（公司/设计师） -->
+  <block wx:if="{{!isOwner}}">
+    <view class="btn-primary" bindtap="genCopy" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="生成小红书或朋友圈文案">生成小红书/朋友圈文案</view>
+    <view class="btn-row">
+      <view class="btn-ghost" bindtap="genDraft" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="生成公众号初稿">公众号初稿</view>
+      <view class="btn-ghost" bindtap="shareSite" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="分享工地给业主">分享工地</view>
+      <view class="btn-ghost" bindtap="revokeShare" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="撤销分享链接">撤销分享链接</view>
+    </view>
+  </block>
+
+  <view class="copy-out" wx:if="{{copyText}}">
+    <view class="copy-title">{{copyKind === 'draft' ? '公众号初稿预览' : '朋友圈/小红书文案预览'}}</view>
+    <view class="copy-privacy">
+      <switch checked="{{copyPrivate}}" color="{{themeAccent}}" bindchange="onCopyPrivacy" />
+      <view class="copy-privacy-text">
+        <view class="cp-title">包含客户称呼和详细地址</view>
+        <view class="cp-desc">默认关闭，仅授权后开启；关闭时只保留城市，不报价。</view>
+      </view>
+    </view>
+    <textarea class="copy-body" value="{{copyText}}" bindinput="onCopyEdit" maxlength="-1" />
+    <view class="copy-actions">
+      <view class="copy-btn ghost" bindtap="regenCopy" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="按当前隐私设置重新生成文案">按当前设置重生成</view>
+      <view class="copy-btn" bindtap="doCopy" hover-class="btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="复制预览文案">复制文案</view>
+    </view>
+  </view>
+
+  <!-- 拍后确认：水印已写进照片，可当场换样式 -->
+  <view class="photo-confirm" wx:if="{{wmBar.visible}}">
+    <view class="pc-head">
+      <view class="pc-status"><text class="pc-dot"></text>已加水印{{wmBar.count > 1 ? ' · ' + wmBar.count + ' 张' : ''}}</view>
+      <view class="pc-link" catchtap="openWmPhoto" aria-role="button" aria-label="查看刚拍的照片">查看大图</view>
+    </view>
+    <view class="pc-row">
+      <view class="pc-chip {{wmBar.style === item.key ? 'on' : ''}}" wx:for="{{wmStyles}}" wx:key="key" data-s="{{item.key}}" catchtap="changeWmStyle" aria-role="button" aria-label="改为{{item.name}}水印">{{item.name}}</view>
+      <view class="pc-chip save" catchtap="saveWmBatch" aria-role="button" aria-label="把这批照片存到手机相册">存到手机</view>
+      <view class="pc-close" catchtap="closeWmBar" aria-role="button" aria-label="关闭水印提示">✕</view>
+    </view>
+  </view>
+</view>

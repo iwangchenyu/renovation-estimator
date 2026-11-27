@@ -1,0 +1,184 @@
+.page { padding: 24rpx 24rpx calc(200rpx + env(safe-area-inset-bottom)); background: var(--bg-primary); min-height: 100vh; }
+
+.head-card {
+  background: linear-gradient(160deg, var(--accent-color), var(--accent-bright));
+  border-radius: 24rpx;
+  padding: 32rpx 28rpx 28rpx;
+  color: var(--on-accent);
+  box-shadow: 0 8rpx 24rpx var(--accent-shadow);
+}
+.head-top { display: flex; justify-content: space-between; align-items: center; }
+.head-name { font-size: 38rpx; font-weight: 700; }
+.head-badge {
+  font-size: 24rpx; font-weight: 600;
+  background: rgba(255,255,255,0.22);
+  color: var(--on-accent);
+  padding: 8rpx 20rpx; border-radius: 20rpx;
+  flex-shrink: 0;
+}
+.head-addr { font-size: 24rpx; opacity: 0.9; margin-top: 10rpx; }
+.head-meta { font-size: 24rpx; opacity: 0.8; margin-top: 8rpx; }
+.head-progress { display: flex; align-items: center; margin-top: 20rpx; }
+.hp-track {
+  flex: 1; height: 10rpx; border-radius: 5rpx;
+  background: rgba(255,255,255,0.25);
+  overflow: hidden;
+}
+.hp-fill {
+  height: 100%; border-radius: 5rpx;
+  background: var(--bg-card);
+  transition: width 0.4s;
+}
+.hp-label { font-size: 24rpx; font-weight: 600; margin-left: 16rpx; }
+
+/* 进度条 */
+.flow-bar {
+  display: flex; align-items: center;
+  background: var(--bg-card); border-radius: 20rpx;
+  padding: 20rpx 24rpx; margin: 16rpx 0;
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04);
+}
+/* 与下方业主反馈的 .fb-item 区分开：两套样式曾共用同一个类名，进度条被反馈行样式污染 */
+.flow-step {
+  font-size: 24rpx; color: var(--text-tertiary);
+  padding: 6rpx 12rpx; border-radius: 10rpx;
+  background: var(--bg-section);
+}
+.flow-step.done { background: var(--accent-light); color: var(--accent-color); font-weight: 600; }
+.flow-step .fb-sub { font-size: 24rpx; opacity: 0.85; }
+.fb-line { flex: 1; height: 2rpx; background: var(--border-color); margin: 0 8rpx; }
+.fb-line.done { background: var(--accent-color); }
+
+/* 师傅预览业主视图时的同步状态条 */
+.preview-sync {
+  font-size: 24rpx; line-height: 1.5;
+  padding: 16rpx 24rpx; margin-bottom: 16rpx;
+  border-radius: 16rpx;
+  background: var(--bg-section); color: var(--text-secondary);
+}
+.preview-sync.warn { background: var(--warn-bg); color: var(--warn-text); }
+
+.card {
+  background: var(--bg-card); border-radius: 20rpx;
+  padding: 28rpx 24rpx; margin-bottom: 16rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04);
+}
+.card-head { display: flex; justify-content: space-between; align-items: center; }
+.card-t { font-size: 30rpx; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; }
+.card-badge {
+  font-size: 24rpx; font-weight: 600;
+  background: var(--bg-section); color: var(--text-tertiary);
+  padding: 6rpx 16rpx; border-radius: 12rpx;
+  flex-shrink: 0;
+}
+.card-badge.done { background: var(--success-bg); color: var(--success-color); }
+.card-badge.info { background: var(--accent-light); color: var(--accent-color); }
+.card-badge.warn { background: var(--warn-bg); color: var(--warn-text); }
+
+/* 卡片标题图标：与菜单同一套线性图标，放在浅色方块里 */
+.ci {
+  width: 52rpx; height: 52rpx; padding: 7rpx; box-sizing: border-box;
+  border-radius: 14rpx; background: var(--icon-tile);
+  margin-right: 12rpx; vertical-align: -14rpx;
+}
+
+.card-body { margin-top: 16rpx; }
+.card-body.none { color: var(--text-tertiary); font-size: 24rpx; }
+.kv {
+  display: flex; justify-content: space-between;
+  font-size: 24rpx; padding: 8rpx 0;
+  border-bottom: 1rpx solid var(--bg-input);
+}
+.kv .k { color: var(--text-secondary); }
+.kv .v { color: var(--text-primary); font-weight: 500; }
+.kv .v.price { color: var(--accent-color); font-weight: 700; }
+/* 施工照片缩略图 */
+.proj-photos { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 16rpx; }
+.pp-img {
+  width: 200rpx; height: 160rpx;
+  border-radius: 12rpx;
+  background: var(--bg-section);
+}
+.card-btn {
+  margin-top: 20rpx;
+  font-size: 26rpx; color: var(--accent-color); font-weight: 600;
+  text-align: center;
+  padding: 16rpx;
+  border-radius: 14rpx;
+  background: var(--accent-light);
+}
+
+.card-btns { display: flex; gap: 12rpx; }
+.card-btns .card-btn { flex: 1; min-width: 0; }
+
+/* 工序进度时间轴：不用伪元素画竖线，小程序里真实 view 更稳 */
+.timeline { margin-top: 8rpx; }
+.tl-item { display: flex; }
+.tl-axis {
+  flex-shrink: 0; width: 24rpx;
+  display: flex; flex-direction: column; align-items: center;
+  margin-right: 18rpx;
+}
+.tl-dot {
+  width: 18rpx; height: 18rpx; border-radius: 50%;
+  background: var(--border-color);
+  margin-top: 6rpx; flex-shrink: 0;
+  box-shadow: 0 0 0 3rpx var(--bg-section);
+}
+.tl-line {
+  flex: 1; width: 2rpx; background: var(--bg-section);
+  margin: 4rpx 0 -4rpx; min-height: 28rpx;
+}
+.tl-item:last-child .tl-line { background: transparent; }
+.tl-item.done .tl-dot { background: var(--accent-color); box-shadow: 0 0 0 3rpx var(--accent-light); }
+.tl-item.done .tl-line { background: var(--accent-border); }
+.tl-item.active .tl-dot { background: var(--bg-card); box-shadow: 0 0 0 3rpx var(--accent-color); }
+.tl-body { flex: 1; min-width: 0; padding-bottom: 20rpx; }
+.tl-item:last-child .tl-body { padding-bottom: 0; }
+.tl-top { display: flex; align-items: center; }
+.tl-name { font-size: 26rpx; font-weight: 600; color: var(--text-secondary); }
+.tl-item.done .tl-name { color: var(--text-primary); }
+.tl-item.active .tl-name { color: var(--accent-color); }
+.tl-flag {
+  font-size: 24rpx; color: var(--on-accent); background: var(--accent-color);
+  padding: 4rpx 12rpx; border-radius: 8rpx; margin-left: 12rpx;
+}
+.tl-count { font-size: 24rpx; color: var(--text-tertiary); margin-left: 12rpx; }
+.tl-date { font-size: 24rpx; color: var(--text-tertiary); margin-top: 4rpx; }
+.tl-item.done .tl-date { color: var(--text-tertiary); }
+
+/* 业主反馈列表 */
+.fb-item { padding: 14rpx 0; border-bottom: 1rpx solid var(--bg-input); }
+.fb-item:last-child { border-bottom: none; }
+.fb-top { display: flex; justify-content: space-between; align-items: center; }
+.fb-kind { font-size: 26rpx; font-weight: 600; color: var(--text-secondary); }
+.fb-kind.unread { color: var(--accent-color); }
+.fb-dot {
+  display: inline-block; width: 12rpx; height: 12rpx;
+  border-radius: 50%; background: var(--accent-color);
+  margin-right: 10rpx; vertical-align: 2rpx;
+}
+.fb-text { font-size: 24rpx; color: var(--text-body); margin-top: 8rpx; line-height: 1.5; }
+.fb-time { font-size: 24rpx; color: var(--text-tertiary); flex-shrink: 0; }
+
+/* 双按钮行（业主表态）：高度与全局按钮对齐，避免比上下按钮矮一截 */
+.btn-row { display: flex; gap: 16rpx; margin-top: 20rpx; }
+.btn-half {
+  flex: 1; min-height: 88rpx;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 20rpx;
+  border-radius: 20rpx; font-size: 28rpx; font-weight: 600;
+  background: var(--bg-card); color: var(--accent-color);
+  border: 1rpx solid var(--accent-border);
+}
+.btn-half.primary {
+  background: linear-gradient(135deg, var(--accent-color), var(--accent-dark));
+  color: var(--on-accent); border: none;
+}
+.btn-half.btn-hover { opacity: 0.85; }
+
+.btn-primary { margin: 8rpx 0 16rpx; }
+/* 连续按钮之间留白：导出/撤销/返回挤在一起容易误触 */
+.btn-ghost + .btn-ghost,
+.btn-ghost + .btn-primary,
+.btn-primary + .btn-ghost { margin-top: 16rpx; }

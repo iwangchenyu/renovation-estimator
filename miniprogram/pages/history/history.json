@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "装修项目",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "@bgColor",
+  "backgroundTextStyle": "@bgTxtStyle"
+}

@@ -1,0 +1,176 @@
+.page { padding: 24rpx 24rpx calc(40rpx + env(safe-area-inset-bottom)); background: var(--bg-primary); min-height: 100vh; }
+.page-title { font-size: 40rpx; font-weight: 700; color: var(--text-primary); }
+.page-desc { font-size: 24rpx; color: var(--text-secondary); margin: 8rpx 0 24rpx; line-height: 1.5; }
+
+/* 户型预算：选户型带面积，再选档次，输出四项费用 */
+.budget-card {
+  background: var(--bg-card); border-radius: 24rpx; padding: 26rpx 24rpx;
+  margin-bottom: 28rpx; box-shadow: 0 6rpx 24rpx rgba(0,0,0,0.05);
+}
+.budget-head { display: flex; align-items: center; justify-content: space-between; }
+.budget-title { font-size: 30rpx; font-weight: 700; color: var(--text-primary); }
+.budget-tag {
+  font-size: 24rpx; color: var(--accent-color); background: var(--accent-light);
+  border-radius: 8rpx; padding: 4rpx 12rpx;
+}
+.budget-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 12rpx; margin-top: 18rpx; }
+.b-chip {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 72rpx; min-width: 108rpx; padding: 0 20rpx;
+  background: var(--bg-input); border-radius: 14rpx;
+  font-size: 26rpx; color: var(--text-body); transition: all 0.2s;
+}
+.b-chip.on {
+  background: linear-gradient(135deg, var(--accent-color), var(--accent-bright));
+  color: var(--on-accent); font-weight: 600;
+}
+.b-chip:active { transform: scale(0.96); }
+.b-chip-hover { transform: scale(0.96); }
+.bc-label { font-size: 24rpx; color: var(--text-secondary); margin-right: 4rpx; }
+
+.budget-area {
+  display: flex; align-items: center; gap: 12rpx;
+  min-height: 76rpx; margin-top: 18rpx; padding: 0 20rpx;
+  background: var(--bg-input); border-radius: 14rpx;
+}
+.ba-label { font-size: 26rpx; color: var(--text-secondary); }
+.ba-input { flex: 1; text-align: right; font-size: 30rpx; font-weight: 600; color: var(--text-primary); }
+.ba-unit { font-size: 24rpx; color: var(--text-tertiary); }
+
+.budget-list { margin-top: 20rpx; border-top: 1rpx solid var(--border-color); padding-top: 8rpx; }
+.budget-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14rpx 0; border-bottom: 1rpx solid var(--border-color);
+}
+.br-left { display: flex; flex-direction: column; }
+.br-name { font-size: 26rpx; font-weight: 600; color: var(--text-primary); }
+.br-desc { font-size: 24rpx; color: var(--text-tertiary); margin-top: 2rpx; }
+.br-val { font-size: 26rpx; font-weight: 600; color: var(--text-body); }
+.br-right { display: flex; align-items: center; gap: 8rpx; flex-shrink: 0; }
+.br-toggle {
+  font-size: 24rpx; color: var(--accent-color); background: var(--accent-light);
+  border-radius: 8rpx; padding: 4rpx 12rpx; margin-left: 10rpx; font-weight: 400;
+}
+.br-arrow { font-size: 24rpx; color: var(--text-tertiary); transition: transform 0.2s; }
+.br-arrow.up { transform: rotate(180deg); }
+
+/* 展开后的逐项明细：让业主看到钱具体花在哪个材料上 */
+.bd-items {
+  background: var(--bg-input); border-radius: 14rpx;
+  padding: 2rpx 18rpx; margin: 4rpx 0 12rpx;
+}
+.bd-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12rpx 0; border-bottom: 1rpx solid var(--border-color);
+}
+.bd-item:last-child { border-bottom: none; }
+.bdi-left { display: flex; flex-direction: column; }
+.bdi-name { font-size: 24rpx; color: var(--text-body); }
+.bdi-basis { font-size: 24rpx; color: var(--text-tertiary); margin-top: 2rpx; }
+.bdi-val { font-size: 24rpx; color: var(--text-primary); font-weight: 600; }
+.budget-total { display: flex; align-items: center; justify-content: space-between; padding: 18rpx 0 6rpx; }
+.bt-label { font-size: 28rpx; font-weight: 700; color: var(--text-primary); }
+.bt-val { font-size: 34rpx; font-weight: 700; color: var(--accent-color); }
+.budget-note { font-size: 24rpx; color: var(--text-tertiary); line-height: 1.6; margin-top: 10rpx; }
+
+.tab-bar { white-space: nowrap; padding: 0 0 20rpx; }
+.tab {
+  display: inline-block; padding: 14rpx 32rpx; background: var(--bg-card);
+  border-radius: 16rpx; margin-right: 12rpx; font-size: 26rpx; color: var(--text-body);
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04);
+  transition: all 0.2s;
+  position: relative;
+}
+.tab.on {
+  background: linear-gradient(135deg, var(--accent-color), var(--accent-bright));
+  color: var(--on-accent);
+  box-shadow: 0 6rpx 16rpx var(--accent-shadow);
+}
+.tab.on::after {
+  content: '';
+  position: absolute; left: 50%; bottom: -8rpx;
+  transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 8rpx solid transparent;
+  border-right: 8rpx solid transparent;
+  border-top: 8rpx solid var(--accent-color);
+}
+
+.filter-bar { display: flex; gap: 12rpx; margin-bottom: 16rpx; flex-wrap: wrap; align-items: center; }
+.filter-tip { font-size: 24rpx; color: var(--text-tertiary); margin-right: 4rpx; }
+/* 热区撑到 76rpx 以上：师傅现场戴手套也要点得中 */
+.f-chip {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 76rpx; padding: 0 32rpx;
+  background: var(--bg-card); border-radius: 14rpx; font-size: 24rpx; color: var(--text-body);
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04); transition: all 0.2s;
+}
+/* 选中态统一为品牌红。原先是纯黑 var(--text-primary)，与上方 tab.on 的红色渐变一屏之内两套语言 */
+.f-chip.on {
+  background: linear-gradient(135deg, var(--accent-color), var(--accent-bright));
+  color: var(--on-accent);
+  box-shadow: 0 6rpx 16rpx var(--accent-shadow);
+}
+.f-chip:active { transform: scale(0.96); }
+.f-chip-hover { transform: scale(0.96); }
+
+.cat-title { font-size: 28rpx; font-weight: 600; margin: 28rpx 0 12rpx; color: var(--text-primary); display: flex; align-items: center; }
+.cat-count { font-size: 24rpx; color: var(--text-secondary); font-weight: 400; margin-left: 12rpx; }
+.brand-card {
+  background: var(--bg-card); border-radius: 20rpx; padding: 28rpx 24rpx; margin-bottom: 12rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.04);
+}
+.brand-row { display: flex; justify-content: space-between; align-items: flex-start; }
+/* 品牌首字头像 */
+.brand-avatar {
+  width: 64rpx; height: 64rpx;
+  border-radius: 16rpx;
+  background: linear-gradient(135deg, var(--accent-light), var(--bg-card));
+  color: var(--accent-color);
+  font-size: 30rpx; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  margin-right: 16rpx;
+}
+.brand-left { flex: 1; margin-right: 16rpx; }
+.brand-name { font-size: 28rpx; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; }
+.brand-used {
+  font-size: 24rpx; color: var(--accent-color); font-weight: 600;
+  background: var(--accent-light); border-radius: 8rpx;
+  padding: 2rpx 10rpx; margin-left: 10rpx;
+}
+.brand-level { font-size: 24rpx; padding: 6rpx 14rpx; border-radius: 10rpx; display: inline-block; }
+.lv-high { background: var(--accent-light); color: var(--accent-color); }
+.lv-mid { background: var(--info-bg); color: var(--info-text); }
+.lv-econ { background: var(--bg-input); color: var(--text-body); }
+.brand-d { font-size: 24rpx; color: var(--text-tertiary); margin-top: 8rpx; line-height: 1.5; }
+.brand-right { text-align: right; flex-shrink: 0; }
+.brand-p { font-size: 24rpx; color: var(--accent-color); margin-top: 8rpx; font-weight: 600; }
+
+/* 易漏开支：不进入合计，但业主必须知道这些钱迟早要花 */
+.extras-card {
+  background: var(--bg-card); border-radius: 24rpx; padding: 26rpx 24rpx;
+  margin-bottom: 28rpx; box-shadow: 0 6rpx 24rpx rgba(0,0,0,0.05);
+}
+.extras-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4rpx; }
+.extras-title { font-size: 30rpx; font-weight: 700; color: var(--text-primary); }
+.extras-tag {
+  font-size: 24rpx; color: var(--text-tertiary); background: var(--bg-input);
+  border-radius: 8rpx; padding: 4rpx 12rpx;
+}
+.extra-row {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  padding: 14rpx 0; border-bottom: 1rpx solid var(--border-color);
+}
+.extra-row:last-child { border-bottom: none; }
+.ex-left { display: flex; flex-direction: column; flex: 1; margin-right: 16rpx; }
+.ex-name { font-size: 26rpx; font-weight: 600; color: var(--text-primary); }
+.ex-note { font-size: 24rpx; color: var(--text-tertiary); margin-top: 4rpx; line-height: 1.5; }
+.ex-price { font-size: 24rpx; color: var(--accent-color); font-weight: 600; text-align: right; flex-shrink: 0; max-width: 240rpx; }
+
+.fine { font-size: 24rpx; color: var(--text-tertiary); text-align: center; margin-top: 32rpx; }
+
+/* 按档次筛选后某类目 0 结果时的空状态（原先什么都不显示，看着像加载失败） */
+.empty { text-align: center; padding: 100rpx 40rpx 60rpx; }
+.empty-text { font-size: 28rpx; color: var(--text-body); font-weight: 600; }
+.empty-hint { font-size: 24rpx; color: var(--text-tertiary); margin-top: 12rpx; line-height: 1.6; }

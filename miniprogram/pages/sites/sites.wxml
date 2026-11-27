@@ -1,0 +1,62 @@
+<page-meta page-style="{{themeStyle}}" />
+<view class="page">
+  <view class="page-title">工地进度</view>
+  <view class="page-desc">{{isOwner ? '师傅分享给你的工地，可随时查看装修进度。' : '所有在建工地，按节点拍照留档，一键生成宣传文案。'}}</view>
+
+  <view class="owner-tip-bar" wx:if="{{isOwner}}">你正在以业主身份查看，这里只显示师傅分享给你的工地。</view>
+
+  <view class="tools" wx:if="{{list.length || keyword}}">
+    <view class="search-box">
+      <input class="search-input" value="{{keyword}}" bindinput="onSearch" placeholder="搜索小区 / 客户称呼 / 地址" confirm-type="search" />
+      <view class="search-clear" wx:if="{{keyword}}" bindtap="clearSearch" hover-class="chip-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="清除搜索关键词">×</view>
+    </view>
+    <view class="sort-row">
+      <view class="sort-chip {{sort === 'recent' ? 'on' : ''}}" bindtap="setSort" data-v="recent" hover-class="chip-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="按最近更新排序">最近更新</view>
+      <view class="sort-chip {{sort === 'photo' ? 'on' : ''}}" bindtap="setSort" data-v="photo" hover-class="chip-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="按照片最多的排前">照片多</view>
+      <view class="sort-chip {{sort === 'node' ? 'on' : ''}}" bindtap="setSort" data-v="node" hover-class="chip-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="按完成节点最多的排前">进度快</view>
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{list.length === 0 && !keyword}}">
+    <image class="empty-ic-img" src="/assets/ic-site.png" mode="aspectFit" />
+    <view class="empty-text">还没有工地</view>
+    <view class="empty-hint" wx:if="{{isOwner}}">打开师傅发给你的工地链接后，这里就会出现</view>
+    <view class="empty-hint" wx:else>在量房页保存客户后，即可在此跟进施工</view>
+    <!-- 与 history 页保持一致：空状态直接给出去建档的入口，别让人自己找 -->
+    <view class="empty-btn" wx:if="{{!isOwner}}" bindtap="goMeasure" hover-class="empty-btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="进入现场量房，建档后在此跟进">现场量房</view>
+  </view>
+
+  <view class="empty" wx:if="{{list.length === 0 && keyword}}">
+    <view class="empty-text">没有匹配的工地</view>
+    <view class="empty-hint">换个小区名、客户称呼或地址再试</view>
+    <view class="empty-btn" bindtap="clearSearch" hover-class="empty-btn-hover" hover-start-time="20" hover-stay-time="80" aria-role="button" aria-label="清除搜索，显示全部工地">清除搜索</view>
+  </view>
+
+  <view class="site-card" wx:for="{{list}}" wx:key="pid" bindtap="openSite" data-pid="{{item.pid}}">
+    <view class="site-head">
+      <view class="site-name">{{item.name || '未命名工地'}}</view>
+      <view class="site-status" wx:if="{{item.status === '施工中'}}">{{item.status}}</view>
+      <view class="site-status wait" wx:else>{{item.status}}</view>
+    </view>
+    <view class="site-addr">{{item.addr || '未填地址'}}</view>
+
+    <!-- 封面图（有照片时展示最新一张）；加载失败走 onCoverError 换本地副本或收起 -->
+    <image wx:if="{{item.coverSrc}}" class="site-cover" src="{{item.coverSrc}}" mode="aspectFill" binderror="onCoverError" data-pid="{{item.pid}}" />
+
+    <!-- 节点进度 -->
+    <view class="node-progress">
+      <view class="np-item {{item.nodes.demolish ? 'done' : ''}}">拆改</view>
+      <view class="np-item {{item.nodes.water ? 'done' : ''}}">水电</view>
+      <view class="np-item {{item.nodes.tile ? 'done' : ''}}">瓦工</view>
+      <view class="np-item {{item.nodes.wood ? 'done' : ''}}">木工</view>
+      <view class="np-item {{item.nodes.paint ? 'done' : ''}}">漆工</view>
+      <view class="np-item {{item.nodes.finish ? 'done' : ''}}">竣工</view>
+    </view>
+
+    <view class="site-foot">
+      <view class="site-photo">{{item.photoCount}}张照片</view>
+      <view class="site-update">更新于 {{item.lastUp}}</view>
+      <view class="site-go">{{isOwner ? '查看 ›' : '上传 ›'}}</view>
+    </view>
+  </view>
+</view>

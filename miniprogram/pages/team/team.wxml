@@ -1,0 +1,106 @@
+<page-meta page-style="{{themeStyle}}" />
+<view class="page">
+  <view class="head-card">
+    <view class="head-t">{{brand || '公司团队'}}</view>
+    <view class="head-sub">{{companyName || '邀请同事，共用公司资料与报价口径'}}</view>
+    <view class="head-row" wx:if="{{bound && !loading && !error}}">
+      <text class="head-pill">{{members.length}} 位成员</text>
+      <text class="head-pill" wx:if="{{isAdmin}}">管理员</text>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{!bound}}">
+    <view class="sec-title">登录后管理团队</view>
+    <view class="sec-tip">团队与公司配置随微信登录同步，换手机也能恢复。未登录时仍可正常量房报价。</view>
+    <view class="btn-primary" hover-class="btn-hover" bindtap="goSync">去登录</view>
+  </view>
+
+  <block wx:else>
+    <view class="card" wx:if="{{error}}">
+      <view class="sec-title">读取失败</view>
+      <view class="sec-tip">{{error}}</view>
+      <view class="btn-ghost" hover-class="btn-hover" bindtap="load">重试</view>
+    </view>
+
+    <view class="card" wx:elif="{{loading}}">
+      <view class="sec-tip">正在读取团队成员…</view>
+    </view>
+
+    <block wx:else>
+      <view class="card">
+        <view class="card-head">
+          <text class="sec-title">我的名片</text>
+          <text class="link" bindtap="editName">修改昵称</text>
+        </view>
+        <view class="me-row">
+          <view class="avatar">{{myInitial}}</view>
+          <view class="me-info">
+            <view class="me-name">{{myName || '未命名成员'}}</view>
+            <view class="me-sub">{{isAdmin ? '管理员 · 可修改公司配置' : '成员 · 公司配置只读'}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="card-head">
+          <text class="sec-title">成员</text>
+          <text class="count">{{members.length}} 人</text>
+        </view>
+        <view class="member" wx:for="{{members}}" wx:key="uid">
+          <view class="avatar sm">{{item.initial}}</view>
+          <view class="member-main">
+            <view class="member-name">
+              {{item.name}}
+              <text class="badge" wx:if="{{item.admin}}">管理员</text>
+              <text class="badge me" wx:if="{{item.me}}">我</text>
+            </view>
+            <view class="member-sub" wx:if="{{item.joined}}">加入于 {{item.joined}}</view>
+          </view>
+          <view class="member-ops" wx:if="{{isAdmin && !item.me}}">
+            <text
+              class="link"
+              data-uid="{{item.uid}}"
+              data-admin="{{item.admin}}"
+              data-name="{{item.name}}"
+              bindtap="toggleAdmin">{{item.admin ? '取消管理员' : '设为管理员'}}</text>
+            <text
+              class="link danger"
+              data-uid="{{item.uid}}"
+              data-name="{{item.name}}"
+              bindtap="removeMember">移出</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="card" wx:if="{{isAdmin}}">
+        <view class="card-head">
+          <text class="sec-title">邀请同事</text>
+          <text class="count">7 天有效</text>
+        </view>
+        <block wx:if="{{activeInvite}}">
+          <view class="invite-code">{{activeInvite.code}}</view>
+          <view class="invite-meta">已加入 {{activeInvite.uses}}/{{activeInvite.max}} 人 · {{activeInvite.expiresText}}前有效</view>
+          <button class="btn-primary share-btn" hover-class="btn-hover" open-type="share">转发邀请</button>
+          <view class="invite-ops">
+            <text class="link" data-code="{{activeInvite.code}}" bindtap="copyCode">复制邀请码</text>
+            <text class="link" bindtap="createInvite">重新生成</text>
+            <text class="link danger" data-code="{{activeInvite.code}}" bindtap="revokeInvite">停用</text>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="sec-tip">生成邀请码后，同事用微信打开即可加入。加入后共用公司资料、水印、界面入口、报价单模板与当地单价；项目数据仍各自同步。</view>
+          <view class="btn-primary" hover-class="btn-hover" bindtap="createInvite">生成邀请码</view>
+        </block>
+        <view class="sec-tip" wx:if="{{activeInvite}}">加入后共用公司资料、水印、界面入口、报价单模板与当地单价；项目数据仍各自同步。</view>
+      </view>
+
+      <view class="card" wx:if="{{canLeave}}">
+        <view class="card-head">
+          <text class="sec-title">退出公司</text>
+        </view>
+        <view class="sec-tip">退出后回到个人空间，不再共用当前公司的资料与报价口径；项目数据不受影响。</view>
+        <view class="btn-ghost danger-ghost" hover-class="btn-hover" bindtap="leaveCompany">退出公司</view>
+      </view>
+    </block>
+  </block>
+</view>
